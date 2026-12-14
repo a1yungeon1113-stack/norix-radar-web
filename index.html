@@ -438,6 +438,23 @@
   #savedTotal{color:var(--amb);font-size:1.125rem;font-variant-numeric:tabular-nums}
   #savedNote{font-size:var(--video-meta);color:#bec9d9;margin-top:3px}
   #savedSearch{width:100%;margin-top:12px;font-size:1rem}
+  .savedEntry{min-width:0;background:var(--s1);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+  .savedEntry .vcard{border:0;border-radius:0}
+  .noteRow{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:50px;border:0;border-top:1px solid var(--line);background:var(--s2);padding:10px 13px;color:var(--amb);font-size:1rem;font-weight:650;cursor:pointer;line-height:1.5}
+  .noteRow svg,.noteRow span:last-child{flex:none}
+  .noteRow:focus-visible{outline-offset:-3px}
+  .notePreview{min-width:0;flex:1;overflow-wrap:anywhere;color:#f5f7fb;font-weight:500;white-space:pre-wrap}
+  .noteTitle{font-size:1rem;line-height:1.5;overflow-wrap:anywhere;color:#d7e1ef;margin:4px 0 14px}
+  #noteField{display:block;width:100%;font:inherit;font-size:1.125rem;line-height:1.5;color:#fff;background:var(--s2);border:1px solid #62748f;border-radius:12px;padding:12px;resize:vertical}
+  #noteField::placeholder{color:#b6c4d8}
+  .noteMeta{display:flex;justify-content:space-between;align-items:center;font-size:1rem;color:#c8d4e5;font-variant-numeric:tabular-nums}
+  #noteClear{cursor:pointer;min-height:44px;padding:4px 8px;background:transparent;border:0;color:#e4ebf7;font-size:1rem}
+  #noteForm button:disabled{opacity:.52;cursor:default}
+  #noteForm .m-actions{margin-top:14px}
+  #noteForm .m-btn{font-size:1.0625rem}
+  #noteForm .help{font-size:1rem}
+  #useSavedNote{font-size:1rem;min-height:44px;color:var(--amb);margin:6px 0}
+  #useSavedNote[hidden]{display:none}
   .savedEmpty{padding:36px 4px;font-size:var(--video-meta);line-height:1.65}
   .savedEmpty svg{display:block;width:38px;height:42px;margin:0 auto 14px;color:var(--amb)}
   .savedEmpty b{font-size:1.125rem}
@@ -531,7 +548,7 @@
   <section id="savedTools" aria-labelledby="savedHeading" hidden>
     <h2 id="savedHeading">담은 영상 <span id="savedTotal"></span></h2>
     <p id="savedNote"></p>
-    <input id="savedSearch" type="search" class="search-box" aria-label="담은 영상 검색" placeholder="담은 영상에서 제목·채널 검색" autocomplete="off" enterkeyhint="search">
+    <input id="savedSearch" type="search" class="search-box" aria-label="담은 영상 검색" placeholder="제목·채널·메모 검색" autocomplete="off" enterkeyhint="search">
   </section>
   <div id="resultMeta" role="status" class="result-meta"></div>
   <div id="contentArea"></div>
@@ -770,7 +787,7 @@ const exact = n => Number(n).toLocaleString("ko-KR");
     if (k === "CC") return "cc";
     return "";
   }
-// This device retains just a format token and a newest-first list of public video IDs.
+// Notes are separate so previous installs keep their saved IDs and format.
   const formatKey="norix-radar.last-format.v1";
   const savedKey="norix-radar.saved-ids.v1";
   function readFormat(){
@@ -805,6 +822,39 @@ const exact = n => Number(n).toLocaleString("ko-KR");
       if(current)library=current;
       else temporary=true;
     }
+  }
+  const noteKey="norix-radar.saved-notes.v1";
+  const oneLine=text=>text.replace(/[\r\n\u2028\u2029]+/g," ").trim().slice(0,120);
+  function readNotes(){
+    try{
+      const data=JSON.parse(localStorage.getItem(noteKey)||"{}");
+      if(!data||typeof data!=="object"||Array.isArray(data))return null;
+      const result=new Map();
+      for(const [id,value] of Object.entries(data)){
+        if(/^[a-zA-Z0-9_-]{11}$/.test(id)&&typeof value==="string"&&oneLine(value))result.set(id,oneLine(value));
+      }
+      return result;
+    }catch{return null}
+  }
+  let notes=readNotes(),notesTemporary=!notes;
+  if(!notes)notes=new Map();
+  const noteFor=id=>library.has(id)?notes.get(id)||"":"";
+  function refreshNotes(){
+    if(notesTemporary)return;
+    const stored=readNotes();
+    if(stored)notes=stored;
+    else notesTemporary=true;
+  }
+  function setNote(id,text){
+    if(!/^[a-zA-Z0-9_-]{11}$/.test(id))return;
+    refreshNotes();
+    const value=oneLine(text);
+    if(value&&!library.has(id))return;
+    if(value)notes.set(id,value);
+    else notes.delete(id);
+    if(temporary||notesTemporary){notesTemporary=true;return}
+    try{localStorage.setItem(noteKey,JSON.stringify(Object.fromEntries(notes)))}
+    catch{notesTemporary=true}
   }
 
 function portrait(v){
@@ -983,22 +1033,25 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
   }
   function undoRemoval(){
     if(!undoRecord)return;
-    const {id,index}=undoRecord;
+    const {id,index,memo}=undoRecord;
     refreshLibrary();
     if(!library.has(id)){
       const restored=[...library];
       restored.splice(index,0,id);
       persistLibrary(new Set(restored));
     }
+    if(memo&&!noteFor(id))setNote(id,memo);
     if(S.tab==="saved")render();
     syncSaves();
-    announceSave(temporary?"이 창에서만 복원했어요.":"다시 담았어요.");
+    announceSave(temporary||memo&&notesTemporary?"이 창에서만 복원했어요.":memo?"영상과 메모를 다시 담았어요.":"다시 담았어요.");
   }
   function toggleSave(button){
     const id=button.dataset.save;
     if(!/^[a-zA-Z0-9_-]{11}$/.test(id))return;
     refreshLibrary();
     const remove=button.getAttribute("aria-pressed")==="true";
+    refreshNotes();
+    const memo=noteFor(id);
     const index=[...library].indexOf(id);
     if(remove!==(index>=0)){
       if(S.tab==="saved")render();
@@ -1007,6 +1060,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     const next=remove?new Set(library):new Set([id,...library]);
     if(remove)next.delete(id);
     persistLibrary(next);
+    if(remove&&memo)setNote(id,"");
     if(S.tab==="saved"){
       const focusHere=$("#contentArea").contains(button);
       const pos=Number(button.closest(".vcard")?.dataset.i||0);
@@ -1017,13 +1071,13 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       }
     }
     syncSaves();
-    const notice=remove?"목록에서 뺐어요.":"담은 영상에 추가했어요.";
-    announceSave(temporary?"이 창에서만 반영돼요.":notice,remove?{id,index}:null);
+    const notice=remove?(memo?"영상과 메모를 뺐어요.":"목록에서 뺐어요."):"담은 영상에 추가했어요.";
+    announceSave(temporary?"이 창에서만 반영돼요.":notice,remove?{id,index,memo}:null);
   }
   window.addEventListener("storage",event=>{
     if(event.key===formatKey)lastKind=readFormat();
-    if((event.key===null||event.key===savedKey)&&!temporary){
-      refreshLibrary();
+    if(event.key===null||event.key===savedKey||event.key===noteKey){
+      refreshLibrary();refreshNotes();
       if(S.tab==="saved")render();
       syncSaves();
     }
@@ -1032,7 +1086,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     const area=$("#contentArea"),more=$("#btnMore");
     $("#secControls").style.display="none";
     $("#todayStrip").style.display="none";
-    $("#savedNote").textContent=temporary?"저장이 제한돼 이 창을 닫으면 변경 내용이 사라져요.":"이 기기의 현재 브라우저에 저장돼요.";
+    $("#savedNote").textContent=temporary?"저장이 제한돼 이 창을 닫으면 변경 내용이 사라져요.":notesTemporary?"메모 변경은 이 창에서만 유지돼요.":"이 기기의 현재 브라우저에 저장돼요.";
     more.style.display="none";
     area._list=[];
     if(!S.vidsReady){
@@ -1054,7 +1108,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       return;
     }
     const q=$("#savedSearch").value.trim().toLowerCase();
-    const rows=q?saved.filter(v=>v._t.includes(q)||v._c.includes(q)):saved;
+    const rows=q?saved.filter(v=>v._t.includes(q)||v._c.includes(q)||noteFor(v.id).toLowerCase().includes(q)):saved;
     const groups=splitFormats(rows);
     const hasCC=saved.some(v=>v.k==="CC");
     if(initialSavedKind||(S.k==="CC"&&!hasCC)){
@@ -1070,7 +1124,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       area.innerHTML=`<div class="empty"><b>${q?'검색 결과가 없어요':'담은 '+formatLabel(S.k)+' 영상이 없어요'}</b>${other?'<button class="btn-icon" type="button" data-switch="'+other.dataset.format+'">'+other.dataset.format+' '+exact(groups[other.dataset.format].length)+'편 보기</button>':"다른 제목이나 채널명을 검색해 보세요."}</div>`;
       return;
     }
-    area.innerHTML='<div class="vlist">'+list.slice(0,show).map(cardFace).join("")+'</div>';
+    area.innerHTML='<div class="vlist">'+list.slice(0,show).map(savedCard).join("")+'</div>';
     area._list=list;
     more.style.display=show<total?"block":"none";
     more.textContent="더 보기 ("+exact(show)+" / "+exact(total)+")";
@@ -1080,7 +1134,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     if(!["today","all","genres","channels","saved"].includes(tab))return;
     if($("#modalBg").classList.contains("open"))closeModal();
     if(tab==="saved"){
-      refreshLibrary();markTab();
+      refreshLibrary();refreshNotes();markTab();
       $("#savedSearch").value="";
       initialSavedKind=true;
     }else if(S.tab==="saved"){
@@ -1103,6 +1157,60 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     window.scrollTo({top:0,behavior:"auto"});
   }
   markTab();
+
+function savedCard(v,i){
+    const memo=noteFor(v.id);
+    return `<div class="savedEntry">${cardFace(v,i)}
+      <button type="button" class="noteRow" data-edit-note="${esc(v.id)}" aria-label="${memo?'메모 수정':'한 줄 메모 추가'} · ${esc(v.t)}"${memo?' aria-describedby="savedMemo'+i+'"':""}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="m16 4 4 4M4 20l4.5-1 12-12a2.83 2.83 0 0 0-4-4l-12 12L4 20Z"/></svg>
+        ${memo?'<span class="notePreview" id="savedMemo'+i+'">'+esc(memo)+'</span><span>수정</span>':'<span>한 줄 메모 추가</span>'}
+      </button></div>`;
+  }
+  function editSavedNote(id){
+    refreshLibrary();refreshNotes();
+    const v=catalogue?.get(id);
+    if(!v||!library.has(id)){render();return}
+    const original=noteFor(id);
+    panel.innerHTML=`<form id="noteForm">
+      <div class="writerTop"><div class="m-title">한 줄 메모</div>
+        <button type="button" class="writerClose" data-act="close" aria-label="닫기">×</button></div>
+      <p class="noteTitle">${esc(v.t)}</p>
+      <textarea id="noteField" rows="3" aria-label="한 줄 메모" aria-describedby="noteHint" maxlength="120" placeholder="예) 첫 3초에 완성 장면부터 보여주기" autocomplete="off"></textarea>
+      <div class="noteMeta"><button type="button" id="noteClear">지우기</button><span id="noteLength"></span></div>
+      <p class="help" id="noteHint" role="status">${temporary||notesTemporary?"이 창을 닫으면 메모 변경 내용이 사라져요.":"이 브라우저에만 저장돼요. 영상을 빼면 메모도 함께 지워져요."}</p>
+      <div class="m-actions"><button type="button" class="m-btn ghost" data-act="close">취소</button>
+        <button type="submit" class="m-btn primary" id="noteSave">저장</button></div>
+      </form>`;
+    const field=$("#noteField"),save=$("#noteSave"),clear=$("#noteClear");
+    field.value=original;
+    function updateNoteForm(){
+      const text=oneLine(field.value);
+      save.disabled=original===text;
+      save.textContent=original&&!text?"메모 삭제":"저장";
+      clear.disabled=!field.value;
+      $("#noteLength").textContent=field.value.length+" / 120";
+    }
+    updateNoteForm();
+    field.addEventListener("input",updateNoteForm);
+    clear.addEventListener("click",()=>{field.value="";updateNoteForm();field.focus()});
+    $("#noteForm").addEventListener("submit",e=>{
+      e.preventDefault();
+      if(save.disabled)return;
+      refreshLibrary();refreshNotes();
+      if(!library.has(id)||noteFor(id)!==original){
+        $("#noteHint").textContent="다른 창에서 이 영상을 변경했어요. 메모를 복사한 뒤 다시 열어 주세요.";
+        return;
+      }
+      const text=oneLine(field.value);
+      setNote(id,text);
+      closeModal();
+      render();
+      const match=document.querySelector('button[data-edit-note="'+id+'"]');
+      (match||$("#savedSearch")).focus({preventScroll:true});
+      announceSave(temporary||notesTemporary?"이 창에서만 반영했어요.":text?"메모를 저장했어요.":"메모를 삭제했어요.");
+    });
+    present();field.focus();field.setSelectionRange(original.length,original.length);
+  }
 
   function render() {
     const controls = $("#secControls");
@@ -1316,6 +1424,7 @@ const assistants=[
       </fieldset>
       <div class="fields"><label>내 주제와 메모<input id="topic" maxlength="240" autocomplete="off" placeholder="예) 충전선 정리 꿀팁"></label>
       <label>길이<select id="duration"><option value="15">15초</option><option value="30" selected>30초</option><option value="45">45초</option><option value="60">60초</option></select></label></div>
+      ${noteFor(v.id)?'<button type="button" id="useSavedNote" class="btn-icon">저장한 메모 넣기</button>':""}
       <label class="draftLabel">요청문 미리보기<textarea id="draft" readonly rows="4"></textarea></label>
       <p id="copyStatus" role="status" class="help"></p>
       <div class="m-actions writerActions">
@@ -1362,7 +1471,23 @@ const assistants=[
       try{localStorage.setItem(prefKey,next.id)}catch{}
       refresh();
     });
-    topic.addEventListener("input",refresh);
+    $("#useSavedNote")?.addEventListener("click",()=>{
+      const memo=noteFor(v.id);
+      if(!memo){$("#copyStatus").textContent="저장한 메모가 없어요.";return}
+      const next=[topic.value.trim(),memo].filter(Boolean).join(" · ");
+      if(next.length>topic.maxLength){
+        $("#copyStatus").textContent="메모를 넣으려면 주제를 "+(next.length-topic.maxLength)+"자 줄여 주세요.";
+        topic.focus();return;
+      }
+      topic.value=next;
+      $("#useSavedNote").hidden=true;
+      refresh();
+    });
+    topic.addEventListener("input",()=>{
+      const use=$("#useSavedNote");
+      if(use&&use.hidden&&!topic.value.trim())use.hidden=false;
+      refresh();
+    });
     duration.addEventListener("change",refresh);
     refresh();present();
   }
@@ -1480,6 +1605,8 @@ const assistants=[
   $("#contentArea").addEventListener("click", (e) => {
     const save=e.target.closest("button[data-save]");
     if(save)return toggleSave(save);
+    const edit=e.target.closest("button[data-edit-note]");
+    if(edit)return editSavedNote(edit.dataset.editNote);
     if(e.target.closest("[data-browse]"))return goTab("today");
     const alternate=e.target.closest("button[data-switch]");
     if(alternate){chooseFormat(alternate.dataset.switch);$("#formatRow [aria-pressed=true]").focus({preventScroll:true});return}
