@@ -440,6 +440,17 @@
   #savedSearch{width:100%;margin-top:12px;font-size:1rem}
   .savedEntry{min-width:0;background:var(--s1);border-radius:14px;border:1px solid var(--line);overflow:hidden}
   .savedEntry .vcard{border:0;border-radius:0}
+  .stampRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 0;border-top:1px solid var(--line);color:#c5d1e3;font-size:var(--video-meta);line-height:1.45}
+  .stampPair{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:center;gap:2px 8px;padding:0 5px}
+  .stampPair+.stampPair{border-left:1px solid var(--line)}
+  .stampPair time,.memoWhen time{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .stampPair time{color:#f3f7ff;font-weight:650}
+  .stampPair:first-child time{color:var(--amb)}
+  .dateUnknown{color:#b6c4d8}
+  .memoWhen{display:block;color:#becbdc;font-size:var(--video-meta);margin-top:4px;line-height:1.45}
+  @media(max-width:374px){
+    .stampPair{flex-direction:column;align-items:center}
+  }
   .noteRow{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:50px;border:0;border-top:1px solid var(--line);background:var(--s2);padding:10px 13px;color:var(--amb);font-size:1rem;font-weight:650;cursor:pointer;line-height:1.5}
   .noteRow svg,.noteRow span:last-child{flex:none}
   .noteRow:focus-visible{outline-offset:-3px}
@@ -856,14 +867,66 @@ const exact = n => Number(n).toLocaleString("ko-KR");
     try{localStorage.setItem(noteKey,JSON.stringify(Object.fromEntries(notes)))}
     catch{notesTemporary=true}
   }
+  // Older versions stored IDs and notes without dates. Never infer a date on read.
+  const dateKey="norix-radar.saved-dates.v1";
+  function localDay(now=new Date()){
+    return [now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+  }
+  function validDay(value){
+    if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return "";
+    const date=new Date(value+"T00:00:00Z");
+    return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value?value:"";
+  }
+  function readDates(){
+    try{
+      const raw=JSON.parse(localStorage.getItem(dateKey)||"{}");
+      if(!raw||typeof raw!=="object"||Array.isArray(raw))return null;
+      const entries=new Map();
+      for(const [id,item] of Object.entries(raw)){
+        if(!/^[\w-]{11}$/.test(id)||!item)continue;
+        const saved=validDay(item.saved),memo=validDay(item.memo);
+        if(saved||memo)entries.set(id,{saved,memo,edited:item.edited===true});
+      }
+      return entries;
+    }catch{return null}
+  }
+  let savedDates=readDates(),datesTemporary=!savedDates;
+  if(!savedDates)savedDates=new Map();
+  function refreshDates(){
+    if(datesTemporary)return;
+    const stored=readDates();
+    if(stored)savedDates=stored;
+    else datesTemporary=true;
+  }
+  const datesFor=id=>savedDates.get(id)||{};
+  function writeDates(id,entry){
+    refreshDates();
+    if(entry&&(entry.saved||entry.memo))savedDates.set(id,entry);
+    else savedDates.delete(id);
+    if(temporary||datesTemporary){datesTemporary=true;return}
+    try{localStorage.setItem(dateKey,JSON.stringify(Object.fromEntries(savedDates)))}
+    catch{datesTemporary=true}
+  }
+  function saveDatedNote(id,text){
+    if(!library.has(id))return;
+    refreshNotes();refreshDates();
+    const previous=noteFor(id),value=oneLine(text);
+    if(previous===value)return;
+    setNote(id,value);
+    if(notesTemporary)datesTemporary=true;
+    writeDates(id,{saved:datesFor(id).saved,memo:value?localDay():"",edited:!!previous&&!!value});
+  }
 
 function portrait(v){
     return v.k==="쇼츠"||v.k==="해외쇼츠";
   }
+  function videoTime(v){
+    return fmtDur(v.s)+(S.tab==="saved"?"":" · "+esc(dayTxt(v.d)));
+  }
   function typeLine(v,showDate=true){
     return `<div class="typeLine">
       <span class="kindName ${kBadgeClass(v.k)}">${esc(v.k)}</span>
-      ${showDate?'<span class="dateLabel">'+fmtDur(v.s)+' · '+esc(dayTxt(v.d))+'</span>':""}
+      ${showDate?'<span class="dateLabel">'+videoTime(v)+'</span>':""}
       ${v._r>0?'<strong class="metric '+(v._r>=10?"hot":"")+'" aria-label="구독자 대비 조회수 '+ratioTxt(v._r)+'">'+ratioTxt(v._r)+'</strong>':""}
     </div>`;
   }
@@ -881,7 +944,7 @@ function portrait(v){
       <div class="vbody">
         <div class="typeLine"><span class="kindName ${kBadgeClass(v.k)}">${esc(v.k)}</span>${saveButton(v)}</div>
         <div class="vtitle">${esc(v.t)}</div>
-        <div class="shortByline"><span class="vchan">${note}</span><span class="shortDate">${fmtDur(v.s)} · ${esc(dayTxt(v.d))}</span></div>
+        <div class="shortByline"><span class="vchan">${note}</span><span class="shortDate">${videoTime(v)}</span></div>
         <div class="shortStats">
           ${v._r>0?'<div><span>구독자 대비</span><strong class="metric '+(v._r>=10?'hot':'')+'">'+ratioTxt(v._r)+'</strong></div>':''}
           <div><span>조회수</span><b>${exact(v.v)}</b></div>
@@ -1033,14 +1096,15 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
   }
   function undoRemoval(){
     if(!undoRecord)return;
-    const {id,index,memo}=undoRecord;
-    refreshLibrary();
+    const {id,index,memo,dates}=undoRecord;
+    refreshLibrary();refreshNotes();
     if(!library.has(id)){
       const restored=[...library];
       restored.splice(index,0,id);
       persistLibrary(new Set(restored));
+      if(memo)setNote(id,memo);
+      writeDates(id,dates);
     }
-    if(memo&&!noteFor(id))setNote(id,memo);
     if(S.tab==="saved")render();
     syncSaves();
     announceSave(temporary||memo&&notesTemporary?"이 창에서만 복원했어요.":memo?"영상과 메모를 다시 담았어요.":"다시 담았어요.");
@@ -1050,7 +1114,8 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     if(!/^[a-zA-Z0-9_-]{11}$/.test(id))return;
     refreshLibrary();
     const remove=button.getAttribute("aria-pressed")==="true";
-    refreshNotes();
+    refreshNotes();refreshDates();
+    const dates=datesFor(id);
     const memo=noteFor(id);
     const index=[...library].indexOf(id);
     if(remove!==(index>=0)){
@@ -1061,6 +1126,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     if(remove)next.delete(id);
     persistLibrary(next);
     if(remove&&memo)setNote(id,"");
+    writeDates(id,remove?null:{saved:localDay()});
     if(S.tab==="saved"){
       const focusHere=$("#contentArea").contains(button);
       const pos=Number(button.closest(".vcard")?.dataset.i||0);
@@ -1072,12 +1138,12 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     }
     syncSaves();
     const notice=remove?(memo?"영상과 메모를 뺐어요.":"목록에서 뺐어요."):"담은 영상에 추가했어요.";
-    announceSave(temporary?"이 창에서만 반영돼요.":notice,remove?{id,index,memo}:null);
+    announceSave(temporary?"이 창에서만 반영돼요.":notice,remove?{id,index,memo,dates}:null);
   }
   window.addEventListener("storage",event=>{
     if(event.key===formatKey)lastKind=readFormat();
-    if(event.key===null||event.key===savedKey||event.key===noteKey){
-      refreshLibrary();refreshNotes();
+    if(event.key===null||event.key===savedKey||event.key===noteKey||event.key===dateKey){
+      refreshLibrary();refreshNotes();refreshDates();
       if(S.tab==="saved")render();
       syncSaves();
     }
@@ -1086,7 +1152,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     const area=$("#contentArea"),more=$("#btnMore");
     $("#secControls").style.display="none";
     $("#todayStrip").style.display="none";
-    $("#savedNote").textContent=temporary?"저장이 제한돼 이 창을 닫으면 변경 내용이 사라져요.":notesTemporary?"메모 변경은 이 창에서만 유지돼요.":"이 기기의 현재 브라우저에 저장돼요.";
+    $("#savedNote").textContent=temporary?"저장이 제한돼 이 창을 닫으면 변경 내용이 사라져요.":notesTemporary?"메모 변경은 이 창에서만 유지돼요.":datesTemporary?"날짜 변경은 이 창에서만 유지돼요.":"이 기기의 현재 브라우저에 저장돼요.";
     more.style.display="none";
     area._list=[];
     if(!S.vidsReady){
@@ -1134,7 +1200,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     if(!["today","all","genres","channels","saved"].includes(tab))return;
     if($("#modalBg").classList.contains("open"))closeModal();
     if(tab==="saved"){
-      refreshLibrary();refreshNotes();markTab();
+      refreshLibrary();refreshNotes();refreshDates();markTab();
       $("#savedSearch").value="";
       initialSavedKind=true;
     }else if(S.tab==="saved"){
@@ -1158,23 +1224,38 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
   }
   markTab();
 
-function savedCard(v,i){
+  function dateMarkup(raw){
+    const iso=validDay(raw);
+    return iso?'<time datetime="'+iso+'">'+iso.replaceAll("-",".")+'</time>':'<span class="dateUnknown">기록 없음</span>';
+  }
+  function videoDates(v){
+    return `<div class="stampRow">
+        <div class="stampPair"><span>담은 날</span>${dateMarkup(datesFor(v.id).saved)}</div>
+        <div class="stampPair"><span>게시일</span>${dateMarkup(v.d)}</div>
+      </div>`;
+  }
+  function memoDate(id){
+    const row=datesFor(id);
+    const label=!row.memo?"메모 날짜":row.edited?"메모 수정":"메모 작성";
+    return '<span class="memoWhen">'+label+' '+dateMarkup(row.memo)+'</span>';
+  }
+  function savedCard(v,i){
     const memo=noteFor(v.id);
-    return `<div class="savedEntry">${cardFace(v,i)}
+    return `<div class="savedEntry">${cardFace(v,i)}${videoDates(v)}
       <button type="button" class="noteRow" data-edit-note="${esc(v.id)}" aria-label="${memo?'메모 수정':'한 줄 메모 추가'} · ${esc(v.t)}"${memo?' aria-describedby="savedMemo'+i+'"':""}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"><path d="m16 4 4 4M4 20l4.5-1 12-12a2.83 2.83 0 0 0-4-4l-12 12L4 20Z"/></svg>
-        ${memo?'<span class="notePreview" id="savedMemo'+i+'">'+esc(memo)+'</span><span>수정</span>':'<span>한 줄 메모 추가</span>'}
+        ${memo?'<span class="notePreview" id="savedMemo'+i+'">'+esc(memo)+memoDate(v.id)+'</span><span>수정</span>':'<span>한 줄 메모 추가</span>'}
       </button></div>`;
   }
   function editSavedNote(id){
-    refreshLibrary();refreshNotes();
+    refreshLibrary();refreshNotes();refreshDates();
     const v=catalogue?.get(id);
     if(!v||!library.has(id)){render();return}
     const original=noteFor(id);
     panel.innerHTML=`<form id="noteForm">
       <div class="writerTop"><div class="m-title">한 줄 메모</div>
         <button type="button" class="writerClose" data-act="close" aria-label="닫기">×</button></div>
-      <p class="noteTitle">${esc(v.t)}</p>
+      <p class="noteTitle">${esc(v.t)}${original?memoDate(id):""}</p>
       <textarea id="noteField" rows="3" aria-label="한 줄 메모" aria-describedby="noteHint" maxlength="120" placeholder="예) 첫 3초에 완성 장면부터 보여주기" autocomplete="off"></textarea>
       <div class="noteMeta"><button type="button" id="noteClear">지우기</button><span id="noteLength"></span></div>
       <p class="help" id="noteHint" role="status">${temporary||notesTemporary?"이 창을 닫으면 메모 변경 내용이 사라져요.":"이 브라우저에만 저장돼요. 영상을 빼면 메모도 함께 지워져요."}</p>
@@ -1202,7 +1283,7 @@ function savedCard(v,i){
         return;
       }
       const text=oneLine(field.value);
-      setNote(id,text);
+      saveDatedNote(id,text);
       closeModal();
       render();
       const match=document.querySelector('button[data-edit-note="'+id+'"]');
