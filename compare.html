@@ -265,7 +265,19 @@
   .vcard{min-width:0}
   .vcard.proportional{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px;cursor:pointer}
   .proportional .thumb-wrap{flex-shrink:0;width:clamp(101px,30vw,124px);aspect-ratio:16/9;border-radius:8px;position:relative}
-  .proportional.vertical .thumb-wrap{width:clamp(66px,19.5vw,80px);aspect-ratio:9/16}
+  .vcard.proportional.vertical{padding:8px 12px 8px 8px}
+  .proportional.vertical .thumb-wrap{width:clamp(120px,39vw,174px);aspect-ratio:9/16}
+  .proportional.vertical .vbody{gap:7px}
+  .proportional.vertical .vtitle{font-size:17px;line-height:1.36;-webkit-line-clamp:3;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty}
+  .proportional.vertical .vchan{font-size:14px}
+  .shortDuration,.shortDate,.shortStats{font-variant-numeric:tabular-nums;color:#b4bfd1;font-size:13px}
+  .shortDuration{margin-left:auto}
+  .shortDate{margin-top:-4px}
+  .shortStats{display:grid;gap:5px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+  .shortStats>div{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;line-height:1.3}
+  .shortStats b{font-size:15px;color:#f0f4fa}
+  .shortStats .metric{font-size:22px}
+  .noArt{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:13px;color:#bac4d5}
   .proportional .thumb-wrap img{position:absolute;inset:0;object-position:center center;width:100%;height:100%;object-fit:cover}
   .proportional .dur{right:4px;bottom:4px;padding:2px 5px;background:#080a10e6;font-size:11px;line-height:1.3}
   .proportional .vbody{flex:1;min-width:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -284,13 +296,25 @@
   .vNumbers{display:flex;gap:3px 11px;flex-wrap:wrap;color:#b4bfd1;font-size:12px;line-height:1.35;align-items:baseline}
   .vNumbers>span{white-space:nowrap}
   .vNumbers b{font-size:14px;color:#f0f4fa;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-  .mHead.vertical{display:flex;align-items:center;gap:14px;margin:0 0 15px}
-  .mHead.vertical .m-thumb{width:clamp(90px,26vw,112px);height:auto;aspect-ratio:9/16;object-position:center;flex-shrink:0;margin:0}
-  .mHead.vertical .m-info{min-width:0}
+  .mHead.vertical{margin:0 0 12px}
+  .artTop{display:flex;align-items:center;gap:14px;margin:-5px 0 8px}
+  .artTop .typeLine{flex:1;margin:0;flex-wrap:wrap}
+  .artClose{min-height:44px;min-width:54px;border:1px solid var(--line);border-radius:10px;color:var(--tx);background:var(--s2);font-size:14px;font-weight:700}
+  .mHead.vertical .m-thumb{position:relative;overflow:hidden;width:min(100%,30vh,340px);width:min(100%,30dvh,340px);height:auto;aspect-ratio:9/16;margin:0 auto 12px}
+  .mHead.vertical .shortArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
   .mHead .typeLine{margin-bottom:10px}
-  .mHead.vertical .m-title{font-size:16px;line-height:1.45;word-break:normal}
+  .mHead.vertical .m-title{font-size:17px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
   .mHead.vertical .m-sub{line-height:1.45;margin:0}
   .mHead .m-sub{color:#bac4d5}
+  @media(max-width:374px){
+    .vcard.proportional.vertical{gap:9px;padding:7px 10px 7px 7px}
+    .proportional.vertical .vbody{gap:5px}
+    .proportional.vertical .vtitle{font-size:16px}
+    .shortStats{gap:4px;padding-top:7px;margin-top:2px}
+    .shortStats .metric{font-size:19px}
+    .shortStats b{font-size:14px}
+    .shortStats,.shortDate{font-size:12px}
+  }
   @media(max-width:357px){
     .vcard.proportional{gap:9px;padding:9px}
     .proportional .vbody{gap:5px}
@@ -300,7 +324,7 @@
     .metric{font-size:18px}
     .vNumbers{font-size:11.5px;column-gap:7px}
     .vNumbers b{font-size:13px}
-    .mHead.vertical{gap:10px}
+    .proportional.vertical .vtitle{font-size:15px}
     .typeLine>.dateLabel{display:none}
   }
 
@@ -327,7 +351,24 @@
 <div class="wrap">
 <section id="examples" aria-labelledby="compareTitle">
 <header class="compareTop"><div class="brand"><div class="mark"><i></i><b></b></div><h1>노릭스 레이더</h1></div><a href="#list" class="switchLink" hidden>목록 체험하기 →</a></header>
-<h2 id="compareTitle" class="exLabel">기존 화면 <span>쇼츠가 가로로 보여요</span></h2>
+<h2 id="compareTitle" class="exLabel newLabel">바꾼 화면 <span>쇼츠를 누르면 더 크게 보여요</span></h2>
+<div role="button" tabindex="0" class="vcard proportional vertical" data-i="1">
+      <div class="thumb-wrap"><img src="https://i.ytimg.com/vi/Ev87xvxQuDg/maxresdefault.jpg" class="shortArt" loading="eager" decoding="async" alt=""
+      onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='https://i.ytimg.com/vi/Ev87xvxQuDg/mqdefault.jpg'}else{this.hidden=true;this.nextElementSibling.hidden=false}" onload="if(this.naturalWidth<=120){if(!this.dataset.retried){this.dataset.retried='1';this.src='https://i.ytimg.com/vi/Ev87xvxQuDg/mqdefault.jpg'}else{this.hidden=true;this.nextElementSibling.hidden=false}}">
+      <span hidden class="noArt">썸네일 없음</span></div>
+      <div class="vbody">
+        <div class="typeLine"><span class="kindName ">쇼츠</span><span class="shortDuration">0:57</span></div>
+        <div class="vtitle">하필 뱀파이어 집에 쳐들어온 처녀귀신의 최후ㅋㅋㅋ</div>
+        <div class="vchan">숏컷무비</div>
+        <div class="shortDate">11월 17일</div>
+        <div class="shortStats">
+          <div><span>구독자 대비</span><strong class="metric hot">699배</strong></div>
+          <div><span>조회수</span><b>1,348,138</b></div>
+          <div><span>구독자</span><b>1,930</b></div>
+        </div>
+      </div>
+    </div>
+<h2 class="exLabel">기존 화면 <span>같은 쇼츠가 가로 틀에 들어가요</span></h2>
 <div role="button" tabindex="0" class="vcard" data-i="0">
         <div class="thumb-wrap">
           <img src="https://i.ytimg.com/vi/Ev87xvxQuDg/mqdefault.jpg" loading="eager" decoding="async" alt="" onerror="this.onerror=null;this.src=this.src.replace('mqdefault','hqdefault')">
@@ -344,23 +385,6 @@
           <span class="vgenre-tag">미분류 · 형식 미상 · 11월 17일</span>
         </div>
       </div>
-<h2 class="exLabel newLabel">바꾼 화면 <span>같은 쇼츠를 세로로 봐요</span></h2>
-<div role="button" tabindex="0" class="vcard proportional vertical" data-i="1">
-      <div class="thumb-wrap">
-        <img src="https://i.ytimg.com/vi/Ev87xvxQuDg/mqdefault.jpg" loading="eager" decoding="async" alt="" onerror="this.onerror=null;this.src=this.src.replace('mqdefault','hqdefault')">
-        <span class="dur">0:57</span>
-      </div>
-      <div class="vbody">
-        <div class="typeLine">
-      <span class="kindName ">쇼츠</span>
-      <span class="dateLabel">11월 17일</span>
-      <strong class="metric hot" aria-label="구독자 대비 조회수 699배">699배</strong>
-    </div>
-        <div class="vtitle">하필 뱀파이어 집에 쳐들어온 처녀귀신의 최후ㅋㅋㅋ</div>
-        <div class="vchan">숏컷무비</div>
-        <div class="vNumbers"><span>조회 <b>1,348,138</b></span><span>구독 <b>1,930</b></span></div>
-      </div>
-    </div>
 <h2 class="exLabel longLabel">롱폼 <span>가로 비율을 유지해요</span></h2>
 <div role="button" tabindex="0" class="vcard proportional horizontal" data-i="2">
       <div class="thumb-wrap">
@@ -687,9 +711,33 @@ function portrait(v){
       ${v._r>0?'<strong class="metric '+(v._r>=10?"hot":"")+'" aria-label="구독자 대비 조회수 '+ratioTxt(v._r)+'">'+ratioTxt(v._r)+'</strong>':""}
     </div>`;
   }
+  function shortImage(v,detail=false){
+    const main=thumb(v.id,"maxresdefault"), fallback=thumb(v.id);
+    const retry="if(!this.dataset.retried){this.dataset.retried='1';this.src='"+fallback+"'}else{this.hidden=true;this.nextElementSibling.hidden=false}";
+    return `<img src="${main}" class="shortArt" ${detail?'loading="eager"':'loading="lazy"'} decoding="async" alt=""
+      onerror="${retry}" onload="if(this.naturalWidth<=120){${retry}}">
+      <span hidden class="noArt">썸네일 없음</span>`;
+  }
+  function shortCard(v,i,note){
+    return `<div role="button" tabindex="0" class="vcard proportional vertical" data-i="${i}">
+      <div class="thumb-wrap">${shortImage(v)}</div>
+      <div class="vbody">
+        <div class="typeLine"><span class="kindName ${kBadgeClass(v.k)}">${esc(v.k)}</span><span class="shortDuration">${fmtDur(v.s)}</span></div>
+        <div class="vtitle">${esc(v.t)}</div>
+        <div class="vchan">${note}</div>
+        <div class="shortDate">${esc(dayTxt(v.d))}</div>
+        <div class="shortStats">
+          ${v._r>0?'<div><span>구독자 대비</span><strong class="metric '+(v._r>=10?'hot':'')+'">'+ratioTxt(v._r)+'</strong></div>':''}
+          <div><span>조회수</span><b>${exact(v.v)}</b></div>
+          <div><span>구독자</span><b>${v.sub?exact(v.sub):"미상"}</b></div>
+        </div>
+      </div>
+    </div>`;
+  }
   function cardFace(v,i){
     const shape=portrait(v)?"vertical":"horizontal";
     const note=[v.c,v.g!=="미분류"?v.g:"",v.f!=="모름"?v.f:""].filter(Boolean).map(esc).join(" · ");
+    if(portrait(v))return shortCard(v,i,note);
     return `<div role="button" tabindex="0" class="vcard proportional ${shape}" data-i="${i}">
       <div class="thumb-wrap">
         <img src="${thumb(v.id)}" loading="lazy" decoding="async" alt="" onerror="this.style.visibility='hidden'">
@@ -705,8 +753,14 @@ function portrait(v){
   }
   function detailFace(v){
     const vertical=portrait(v);
-    return `<div class="mHead ${vertical?'vertical':'horizontal'}">
-        <img class="m-thumb" src="${thumb(v.id,vertical?'mqdefault':'hqdefault')}" alt="" onerror="this.onerror=null;this.src='${thumb(v.id,vertical?'hqdefault':'mqdefault')}'">
+    if(vertical)return `<div class="mHead vertical">
+        <div class="artTop">${typeLine(v,false)}<button type="button" data-act="close" class="artClose" aria-label="상세 화면 닫기">닫기</button></div>
+        <div class="m-thumb">${shortImage(v,true)}</div>
+        <div class="m-title">${esc(v.t)}</div>
+        <div class="m-sub">${esc(v.c)} · ${fmtDur(v.s)}${v.hk?" · "+esc(v.hk):""}</div>
+      </div>`;
+    return `<div class="mHead horizontal">
+        <img class="m-thumb" src="${thumb(v.id,"hqdefault")}" alt="" onerror="this.onerror=null;this.src='${thumb(v.id)}'">
         <div class="m-info">
           ${typeLine(v,false)}
           <div class="m-title">${esc(v.t)}</div>
@@ -1150,7 +1204,8 @@ $("#btnShareApp").addEventListener("click",async()=>{
   });
 
   const samples=[{"id":"Ev87xvxQuDg","k":"쇼츠","t":"하필 뱀파이어 집에 쳐들어온 처녀귀신의 최후ㅋㅋㅋ","c":"숏컷무비","cid":"UCJH_lLuq1FnzTRZt28nnpEQ","d":"2026-11-17","s":57,"v":1348138,"pv":null,"g":"미분류","f":"모름","sub":1930,"found":"2026-12-13","na":"KR"},{"id":"vyEC1Zzzw58","k":"롱폼","t":"\"네 가족 꼭 되찾아 줄게\" 자유를 얻고도 나무 아래 홀로 서 있던 야생마, 9개월 만의 아침에 벌어진 기적","c":"심쿵감동","cid":"UCfW41gkdr4c-ojoFPMTYKoA","d":"2026-12-10","s":307,"v":155069,"pv":null,"g":"미분류","f":"모름","sub":176,"found":"2026-12-13","na":"KR"}].map(prep);
-  document.querySelectorAll("#examples .vcard").forEach((card,i)=>{
+  document.querySelectorAll("#examples .vcard").forEach(card=>{
+    const i=Number(card.dataset.i);
     function inspect(){
       card.focus({preventScroll:true});
       const mode=newLayout;
