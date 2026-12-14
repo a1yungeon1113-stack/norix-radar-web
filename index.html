@@ -978,15 +978,43 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
 
 /* One atlas, one offline download. The 4-by-6 cells are mapped by genre name. */
 #genreBrowser{--tile:var(--s2);--rim:var(--line);--cover-gap:12px}
+#genreBrowser[data-favorites=true]{min-height:calc(100svh - 130px)}
+#genreBrowser [hidden]{display:none}
 #genreBrowser .genreBar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0}
-#genreHeading{font-size:1.625rem;line-height:1.3;font-weight:850}
-#genreHeading span{font-size:1.25rem;font-variant-numeric:tabular-nums;font-weight:700;color:var(--mu)}
+#genreHeading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+#genreScope{display:flex;flex:1;max-width:24rem;padding:3px;border-radius:14px;background:var(--tile)}
+#genreScope button,#pickGenres{
+  border:0;cursor:pointer;border-radius:11px;color:var(--ink);background:transparent;
+  font-size:clamp(1.25rem,5.8vw,1.5rem);font-weight:800;line-height:1.2;
+  min-height:48px;padding:6px 5px;touch-action:manipulation
+}
+#genreScope button{flex:1 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#genreScope button[aria-pressed=true],#pickGenres{background:var(--gold);color:#121212}
+#genreScope button:focus-visible,#pickGenres:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#genreEmpty{text-align:center;padding:clamp(32px,8dvh,76px) 0 24px}
+#genreEmpty svg{width:60px;height:60px;padding:12px;background:var(--gold);color:#121212;border-radius:50%}
+#genreEmpty .pinHead{fill:currentColor}
+#genreEmpty h3{font-size:clamp(1.375rem,6vw,1.625rem);line-height:1.35;text-wrap:balance;margin:16px 0 10px}
+#genreEmpty p{color:var(--mu);font-size:1.25rem;line-height:1.55;text-wrap:pretty;word-break:keep-all;margin:0}
+#pickGenres{margin-top:22px;padding:12px 26px;min-height:56px}
 #genreStats{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);background:var(--tile);
-  min-height:48px;font-size:1.3125rem;padding:6px 14px;border-radius:12px;border:0;cursor:pointer}
+  min-height:54px;font-size:1.3125rem;padding:6px 12px;border-radius:14px;border:0;cursor:pointer;white-space:nowrap}
 #genreStats:after{content:"";border-right:2px solid currentColor;border-bottom:2px solid currentColor;
   width:9px;height:9px;transform:translateY(-2px) rotate(45deg)}
 #genreStats[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
 #genreStats[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+@media(max-width:419px){
+  #genreBrowser .genreBar{gap:8px}
+  #genreStats{padding-inline:9px}
+  #genreStats:after{display:none}
+}
+@media(max-width:379px){#genreStats{font-size:1.25rem;padding-inline:7px}}
+@media(max-width:344px){#genreAll span{display:none}}
+@media(max-width:319px){
+  #genreBrowser .genreBar{flex-wrap:wrap}
+  #genreStats{flex:1}
+}
+@media(forced-colors:active){#genreScope button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}}
 #genreTip{color:var(--mu);font-size:1.25rem;line-height:1.5;margin:0 0 14px;text-wrap:pretty}
 #genreGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;gap:var(--cover-gap);margin:0;padding:0}
 #genreGrid li{display:flex;min-width:0}
@@ -1621,7 +1649,7 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
     const key=location.hash.slice(1);
     if(readFormatLink()){
       goTab("today",false);
-    }else if(["all","channels","genres","saved","today",""].includes(key)){
+    }else if(["all","channels","genres","favorites","saved","today",""].includes(key)){
       goTab(key||"today",false);
     }
   });
@@ -1770,8 +1798,14 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     more.textContent="더 보기 ("+exact(show)+" / "+exact(total)+")";
   }
   $("#savedSearch").addEventListener("input",()=>{S.page=1;render()});
+  const radarTitle=document.title;
+  function selectPage(route){
+    if(route==="genres"||route==="favorites")S.genrePage=route;
+    S.tab=route==="favorites"?"genres":route;
+    document.title=route==="favorites"?"즐겨찾기 · 노릭스 레이더":radarTitle;
+  }
   function goTab(tab,updateURL=true){
-    if(!["today","all","genres","channels","saved"].includes(tab))return;
+    if(!["today","all","genres","favorites","channels","saved"].includes(tab))return;
     if($("#modalBg").classList.contains("open"))closeModal();
     if(tab==="saved"){
       refreshLibrary();refreshNotes();refreshDates();markTab();
@@ -1781,15 +1815,17 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       S.k=lastKind;
     }
     if(updateURL){
-      const path=tab==="today"?"#today":"#"+tab;
+      const path="#"+tab;
       if(location.hash!==path){
         try{
-          if(tab==="saved"||S.tab==="saved")history.pushState(null,"",path);
-          else if(location.hash)history.replaceState(null,"",path);
+          if(tab==="saved"||S.tab==="saved"||tab==="favorites"||location.hash==="#favorites")
+            history.pushState(null,"",path);
+          else if(location.hash||tab==="genres")history.replaceState(null,"",path);
         }catch{}
       }
     }
-    S.tab=tab;
+    selectPage(tab);
+    tab=S.tab;
     S.page=1;
     if(tab==="today" && cardGenre && cardGenre!=="전체" && S.g===cardGenre &&
         S.meta && !S.today.some(video=>video.g===cardGenre)){
@@ -2008,12 +2044,16 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       grid.classList.toggle("canReorder",pinned.length>1);
       const order=[...pinned,...names.filter(name=>!pinned.includes(name))];
       const focus=grid.contains(document.activeElement)?document.activeElement:null;
+      const oldIndex=focus?Array.from(grid.children).indexOf(focus.parentElement):-1;
+      const wasPicker=document.activeElement===$("#pickGenres");
+      paintGenreScope(pinned.length);
       for(const [i,name] of order.entries()){
         const item=entries.get(name),pin=item.querySelector(".genrePin");
+        item.hidden=S.genrePage==="favorites"&&i>=pinned.length;
         if(pin){
           const on=pinned.includes(name);
           pin.setAttribute("aria-pressed",String(on));
-          pin.title=on?"고정 해제":"맨 위에 고정";
+          pin.title=on?"고정 해제":"즐겨찾기에 추가하고 맨 위에 고정";
           if(on&&pinned.length>1){
             pin.title+=" · "+instruction;
             pin.setAttribute("aria-description","짧게 누르면 고정 해제. 길게 눌러 옮기거나 방향키로 순서 변경.");
@@ -2025,7 +2065,12 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
         }
         if(grid.children[i]!==item)grid.insertBefore(item,grid.children[i]);
       }
-      if(focus&&document.activeElement!==focus)focus.focus({preventScroll:true});
+      if(focus&&focus.parentElement.hidden){
+        const next=grid.children[Math.min(oldIndex,pinned.length-1)];
+        (next?.querySelector(".genrePin")||$("#pickGenres")).focus({preventScroll:true});
+      }else if(wasPicker&&$("#genreEmpty").hidden){
+        $("#genreFavorites").focus({preventScroll:true});
+      }else if(focus&&document.activeElement!==focus)focus.focus({preventScroll:true});
     }
     genrePinViews.set(grid,sync);
     sync();
@@ -2170,8 +2215,8 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       const name=pin.dataset.pin, on=pin.getAttribute("aria-pressed")!=="true";
       const saved=genrePins.set(names,name,on);
       sync();
-      if(keyboard)pin.scrollIntoView({block:"nearest",behavior:"instant"});
-      const notice=label(name)+(on?" · 맨 위에 고정했어요":" · 고정을 해제했어요");
+      if(keyboard)(pin.parentElement.hidden?document.activeElement:pin).scrollIntoView({block:"nearest",behavior:"instant"});
+      const notice=label(name)+(on?" · 즐겨찾기에 추가했어요":" · 고정을 해제했어요");
       notifyPin(saved,on&&saved&&grid.querySelectorAll(handle).length===2?instruction:notice);
     }
   }
@@ -2234,7 +2279,25 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
         <span class="genreFacts">${detail}</span>
       </button></li>`;
   }
+  function paintGenreScope(count){
+    const favorites=S.genrePage==="favorites",empty=favorites&&count===0;
+    $("#genreBrowser").dataset.favorites=String(favorites);
+    $("#genreHeading").textContent=favorites?"즐겨찾기 장르 "+count+"개":"전체 장르";
+    $("#genreAll").setAttribute("aria-pressed",String(!favorites));
+    $("#genreFavorites").setAttribute("aria-pressed",String(favorites));
+    $("#genreFavorites").setAttribute("aria-label","즐겨찾기 "+count+"개");
+    $("#genreFavoriteCount").textContent=count;
+    $("#genreEmpty").hidden=!empty;
+    $("#genreStats").hidden=empty;
+    $("#genreTip").hidden=empty;
+    $("#genreGrid").hidden=empty;
+  }
   function renderGenres() {
+    const content=$("#contentArea"),grid=content.querySelector("#genreGrid");
+    if(grid){
+      if($("#genreBrowser").dataset.favorites!==String(S.genrePage==="favorites"))genrePinViews.get(grid)?.();
+      return;
+    }
     const gs=S.meta.genres || [];
     const main=gs.filter(x=>x.g!=="미분류" && x.g!=="기타");
     for(const name of ["기타","미분류"]){
@@ -2243,17 +2306,31 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     }
     main.push({g:"전체",cnt:S.meta.videosCount});
     $("#resultMeta").textContent="";
-    const content=$("#contentArea");
-    if(content.querySelector("#genreGrid"))return;
     content.innerHTML=`<section id="genreBrowser" data-stats="${showGenreStats}" aria-labelledby="genreHeading">
+      <h2 id="genreHeading"></h2>
       <div class="genreBar">
-        <h2 id="genreHeading">장르 <span>${gs.length}개</span></h2>
+        <div id="genreScope" role="group" aria-label="장르 목록">
+          <button type="button" id="genreAll" aria-label="전체 장르 ${gs.length}개" aria-controls="genreGrid genreEmpty">전체 <span>${gs.length}</span></button>
+          <button type="button" id="genreFavorites" aria-controls="genreGrid genreEmpty">즐겨찾기 <span id="genreFavoriteCount">0</span></button>
+        </div>
         <button type="button" id="genreStats" aria-expanded="${showGenreStats}" aria-controls="genreGrid genreTip">${showGenreStats?"통계 접기":"통계 보기"}</button>
       </div>
       <p id="genreTip">평균·최고는 조회수예요. 10배+는 구독자 10만 미만 채널에서 구독자 수의 10배 이상 조회된 영상 수예요.</p>
       <ul id="genreGrid">${main.map(genreCard).join("")}</ul>
+      <div id="genreEmpty" hidden>
+        ${pinIcon}
+        <h3>아직 고정한 장르가 없어요</h3>
+        <p>장르 사진 오른쪽 위에 있는<br>핀을 눌러 추가하세요.</p>
+        <button id="pickGenres" type="button">장르 고르기</button>
+      </div>
     </section>`;
     mountGenrePins($("#genreGrid"));
+    $("#genreFavorites").addEventListener("click",()=>goTab("favorites"));
+    $("#genreAll").addEventListener("click",()=>goTab("genres"));
+    $("#pickGenres").addEventListener("click",()=>{
+      goTab("genres");
+      $("#genreAll").focus({preventScroll:true});
+    });
     $("#genreStats").addEventListener("click",e=>{
       showGenreStats=!showGenreStats;
       $("#genreBrowser").dataset.stats=String(showGenreStats);
@@ -2534,7 +2611,7 @@ const assistants=[
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-tab]");
     if (!b) return;
-    goTab(b.dataset.tab);
+    goTab(b.dataset.tab==="genres"&&S.genrePage==="favorites"?"favorites":b.dataset.tab);
   });
   $("#btnFilterToggle").addEventListener("click", () => {
     const open = $("#filterDrawer").classList.toggle("open");
@@ -2635,7 +2712,7 @@ $("#btnShareApp").addEventListener("click",async()=>{
   $("#inApp").addEventListener("click",openInstallHelp);
   const h=location.hash.slice(1);
   if(!readFormatLink()) S.k=lastKind;
-  if(["all","channels","genres","today","saved"].includes(h)) S.tab=h;
+  if(["all","channels","genres","favorites","today","saved"].includes(h)) selectPage(h);
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===S.tab));
   boot();
 
