@@ -415,6 +415,48 @@
   }
   @media(max-height:520px){.sticky-top{position:static}}
 
+#tabs{display:grid;grid-template-columns:1.36fr .88fr .88fr .88fr 1.74fr;gap:1px;align-items:stretch}
+  #tabs button{min-width:0;padding-inline:0}
+  #savedTab{display:inline-flex;align-items:center;justify-content:center;gap:3px}
+  #savedTab.has-items svg,#savedTab.on svg,.saveVideo[aria-pressed="true"] svg{fill:var(--amb);stroke:var(--amb)}
+  #savedTab.on{color:var(--amb);border-color:var(--amb)}
+  .vcard{position:relative}
+  .openVideo{position:absolute;inset:0;width:100%;height:100%;z-index:1;cursor:pointer;border:0;background:transparent;border-radius:inherit;padding:0}
+  .openVideo:focus-visible{outline-offset:-3px}
+  .wideByline{display:flex;gap:9px;align-items:center}
+  .saveVideo{position:relative;z-index:2;display:inline-flex;justify-content:center;align-items:center;gap:4px;margin-left:auto;
+    border:1px solid #48566d;background:var(--s2);border-radius:10px;color:#eef4ff;white-space:nowrap;
+    padding:6px 10px;min-height:44px;min-width:44px;font-size:var(--video-meta);font-weight:700;cursor:pointer}
+  .saveVideo[aria-pressed="true"]{color:var(--amb);border-color:#9b763f;background:#302518}
+  .proportional.vertical .typeLine{column-gap:3px}
+  .proportional.vertical .vbody{gap:5px}
+  .shortByline .shortDate{flex-basis:100%}
+  .shortByline .vchan{max-width:100%}
+  .artTop{gap:8px}
+  #savedTools{padding:16px 0 8px}
+  #savedHeading{font-size:1.375rem;line-height:1.4}
+  #savedTotal{color:var(--amb);font-size:1.125rem;font-variant-numeric:tabular-nums}
+  #savedNote{font-size:var(--video-meta);color:#bec9d9;margin-top:3px}
+  #savedSearch{width:100%;margin-top:12px;font-size:1rem}
+  .savedEmpty{padding:36px 4px;font-size:var(--video-meta);line-height:1.65}
+  .savedEmpty svg{display:block;width:38px;height:42px;margin:0 auto 14px;color:var(--amb)}
+  .savedEmpty b{font-size:1.125rem}
+  .savedEmpty .btn-icon{margin:20px auto 0;font-size:1rem;min-height:46px}
+  #toast{width:max-content;font-size:.9375rem;max-width:94vw}
+  #toast.undo.show{display:flex;align-items:center;gap:8px;pointer-events:auto;padding:4px 6px 4px 16px;border-radius:16px}
+  #toast button{color:#143c7a;font-weight:800;border:0;background:#e6edfc;border-radius:12px;min-height:44px;padding:5px 11px;cursor:pointer;white-space:nowrap}
+  @media(max-width:375px){
+    .saveVideo{gap:2px;padding-inline:6px}
+    .saveVideo svg{width:16px}
+    .artTop{gap:6px}
+    #savedTab{gap:1px}
+  }
+  @media(max-width:342px){
+    #savedTab svg{width:13px}
+    .saveVideo{padding-inline:4px}
+    .artTop .metric{font-size:1.25rem}
+  }
+
 </style>
 </head>
 <body>
@@ -431,10 +473,11 @@
       </div>
     </div>
     <nav class="tabs" id="tabs">
-      <button class="on" data-tab="today">🔥 최근 수집</button>
-      <button data-tab="all">🎬 전체</button>
-      <button data-tab="genres">📊 장르</button>
-      <button data-tab="channels">📺 채널</button>
+      <button type="button" class="on" data-tab="today">최근 수집</button>
+      <button type="button" data-tab="all">전체</button>
+      <button type="button" data-tab="genres">장르</button>
+      <button type="button" data-tab="channels">채널</button>
+      <button type="button" id="savedTab" data-tab="saved"><svg viewBox="0 0 24 24" width="16" height="18" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.7L5 21V4a1 1 0 0 1 1-1Z"/></svg>담은 영상</button>
     </nav>
     <div class="progress" id="progress"><i></i></div>
 <div id="formatRow" class="formatRow" role="group" aria-label="영상 형식">
@@ -485,6 +528,11 @@
   <div id="todayStrip" class="today-strip" style="display:none"></div>
     </div>
   </section>
+  <section id="savedTools" aria-labelledby="savedHeading" hidden>
+    <h2 id="savedHeading">담은 영상 <span id="savedTotal"></span></h2>
+    <p id="savedNote"></p>
+    <input id="savedSearch" type="search" class="search-box" aria-label="담은 영상 검색" placeholder="담은 영상에서 제목·채널 검색" autocomplete="off" enterkeyhint="search">
+  </section>
   <div id="resultMeta" role="status" class="result-meta"></div>
   <div id="contentArea"></div>
   <button id="btnMore" class="more-btn" style="display:none" type="button">더 보기</button>
@@ -532,6 +580,7 @@
   let toastTimer;
   function toast(msg) {
     const t = $("#toast");
+    t.classList.remove("undo");
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
@@ -721,6 +770,43 @@ const exact = n => Number(n).toLocaleString("ko-KR");
     if (k === "CC") return "cc";
     return "";
   }
+// This device retains just a format token and a newest-first list of public video IDs.
+  const formatKey="norix-radar.last-format.v1";
+  const savedKey="norix-radar.saved-ids.v1";
+  function readFormat(){
+    try{return localStorage.getItem(formatKey)==="long"?"롱폼":"쇼츠"}
+    catch{return "쇼츠"}
+  }
+  let lastKind=readFormat();
+  function rememberFormat(kind){
+    if(kind!=="롱폼"&&kind!=="쇼츠")return;
+    lastKind=kind;
+    try{localStorage.setItem(formatKey,kind==="롱폼"?"long":"shorts")}catch{}
+  }
+  function readLibrary(){
+    try{
+      const data=JSON.parse(localStorage.getItem(savedKey)||"[]");
+      if(!Array.isArray(data))return null;
+      return new Set(data.filter(id=>typeof id==="string"&&/^[a-zA-Z0-9_-]{11}$/.test(id)));
+    }catch{return null}
+  }
+  let library=readLibrary(), temporary=library===null;
+  if(temporary)library=new Set();
+  function persistLibrary(next){
+    if(!temporary){
+      try{localStorage.setItem(savedKey,JSON.stringify([...next]))}
+      catch{temporary=true}
+    }
+    library=next;
+  }
+  function refreshLibrary(){
+    if(!temporary){
+      const current=readLibrary();
+      if(current)library=current;
+      else temporary=true;
+    }
+  }
+
 function portrait(v){
     return v.k==="쇼츠"||v.k==="해외쇼츠";
   }
@@ -739,12 +825,13 @@ function portrait(v){
       <span hidden class="noArt">썸네일 없음</span>`;
   }
   function shortCard(v,i,note){
-    return `<div role="button" tabindex="0" class="vcard proportional vertical" data-i="${i}">
+    return `<div class="vcard proportional vertical" data-i="${i}">
+      ${cardOpener(v)}
       <div class="thumb-wrap">${videoImage(v)}</div>
       <div class="vbody">
-        <div class="typeLine"><span class="kindName ${kBadgeClass(v.k)}">${esc(v.k)}</span><span class="shortDuration">${fmtDur(v.s)}</span></div>
+        <div class="typeLine"><span class="kindName ${kBadgeClass(v.k)}">${esc(v.k)}</span>${saveButton(v)}</div>
         <div class="vtitle">${esc(v.t)}</div>
-        <div class="shortByline"><span class="vchan">${note}</span><span class="shortDate">${esc(dayTxt(v.d))}</span></div>
+        <div class="shortByline"><span class="vchan">${note}</span><span class="shortDate">${fmtDur(v.s)} · ${esc(dayTxt(v.d))}</span></div>
         <div class="shortStats">
           ${v._r>0?'<div><span>구독자 대비</span><strong class="metric '+(v._r>=10?'hot':'')+'">'+ratioTxt(v._r)+'</strong></div>':''}
           <div><span>조회수</span><b>${exact(v.v)}</b></div>
@@ -756,21 +843,22 @@ function portrait(v){
   function cardFace(v,i){
     const note=[v.c,v.g!=="미분류"?v.g:"",v.f!=="모름"?v.f:""].filter(Boolean).map(esc).join(" · ");
     if(portrait(v))return shortCard(v,i,note);
-    return `<div role="button" tabindex="0" class="vcard proportional horizontal" data-i="${i}">
+    return `<div class="vcard proportional horizontal" data-i="${i}">
+      ${cardOpener(v)}
       <div class="thumb-wrap">
         ${videoImage(v)}
       </div>
       <div class="vbody">
         ${typeLine(v)}
         <div class="vtitle">${esc(v.t)}</div>
-        <div class="vchan">${note}</div>
+        <div class="wideByline"><div class="vchan">${note}</div>${saveButton(v)}</div>
         <div class="vNumbers"><span>조회 <b>${exact(v.v)}</b></span><span>구독 <b>${v.sub?exact(v.sub):"미상"}</b></span></div>
       </div>
     </div>`;
   }
   function detailFace(v){
     return `<div class="mHead ${portrait(v)?'vertical':'horizontal'}">
-        <div class="artTop">${typeLine(v,false)}<button type="button" data-act="close" class="artClose" aria-label="상세 화면 닫기">닫기</button></div>
+        <div class="artTop">${typeLine(v,false)}${saveButton(v)}<button type="button" data-act="close" class="artClose" aria-label="상세 화면 닫기">닫기</button></div>
         <div class="m-thumb">${videoImage(v,true)}</div>
         <div class="m-title">${esc(v.t)}</div>
         <div class="m-sub">${esc(v.c)} · ${fmtDur(v.s)}${v.hk?" · "+esc(v.hk):""}</div>
@@ -779,12 +867,12 @@ function portrait(v){
 
 const formatButtons = Array.from(document.querySelectorAll("#formatRow button"));
   function formatLabel(kind){
-    return kind==="쇼츠" && S.region ? (S.region==="해외쇼츠"?"해외 쇼츠":"국내 쇼츠") : kind;
+    return S.tab!=="saved" && kind==="쇼츠" && S.region ? (S.region==="해외쇼츠"?"해외 쇼츠":"국내 쇼츠") : kind;
   }
-  function paintFormats(groups){
-    const videos=S.tab==="today"||S.tab==="all";
-    const hasCC=S.tab==="all"||S.today.some(v=>v.k==="CC");
-    if(S.tab==="today"&&!hasCC&&S.k==="CC")S.k="쇼츠";
+  function paintFormats(groups,savedCC=false){
+    const videos=S.tab==="today"||S.tab==="all"||S.tab==="saved";
+    const hasCC=S.tab==="saved"?savedCC:S.tab==="all"||S.today.some(v=>v.k==="CC");
+    if(S.tab==="today"&&!hasCC&&S.k==="CC")S.k=lastKind;
     $("#formatRow").hidden=!videos;
     $("#formatRow").classList.toggle("hasCC",hasCC);
     $("#shortRegion").hidden=!videos||S.k!=="쇼츠";
@@ -801,7 +889,7 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
     const groups={"쇼츠":[],"롱폼":[],"CC":[]};
     for(const v of rows){
       if(portrait(v)){
-        if(!S.region||S.region===v.k)groups["쇼츠"].push(v);
+        if(S.tab==="saved"||!S.region||S.region===v.k)groups["쇼츠"].push(v);
       }else if(v.k==="롱폼"||v.k==="CC"){
         groups[v.k].push(v);
       }
@@ -811,6 +899,7 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
   function chooseFormat(kind){
     if(!formatButtons.some(b=>!b.hidden&&b.dataset.format===kind))return;
     S.k=kind;
+    rememberFormat(kind);
     S.page=1;
     if(S.tab==="today"&&(location.hash==="#shorts"||location.hash==="#long")){
       try{history.replaceState(history.state,"",kind==="롱폼"?"#long":"#shorts")}catch{}
@@ -838,14 +927,187 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
     const key=location.hash.slice(1);
     if(key!=="shorts"&&key!=="long")return false;
     S.k=key==="long"?"롱폼":"쇼츠";
+    rememberFormat(S.k);
     return true;
   }
   window.addEventListener("hashchange",()=>{
-    if(readFormatLink())$('#tabs [data-tab="today"]').click();
+    const key=location.hash.slice(1);
+    if(readFormatLink()){
+      goTab("today",false);
+    }else if(["all","channels","genres","saved","today",""].includes(key)){
+      goTab(key||"today",false);
+    }
   });
+
+const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4.7L5 21V4a1 1 0 0 1 1-1Z"/></svg>';
+  const savedTab=$("#savedTab");
+  const saveLabel=on=>on?(S.tab==="saved"?"빼기":"담음"):"담기";
+  let initialSavedKind=true, undoRecord=null, catalogue=null, indexedRows=null;
+  function markTab(){
+    savedTab.classList.toggle("has-items",library.size>0);
+    savedTab.title="담은 영상 "+exact(library.size)+"편";
+  }
+  function cardOpener(v){
+    return `<button class="openVideo" type="button" aria-label="${esc(v.t)} 상세 보기"></button>`;
+  }
+  function saveButton(v){
+    const on=library.has(v.id);
+    return `<button class="saveVideo" type="button" data-save="${esc(v.id)}" aria-pressed="${on}" aria-label="${on?'담은 영상에서 빼기':'영상 담기'} · ${esc(v.t)}">${bookmarkIcon}<span>${saveLabel(on)}</span></button>`;
+  }
+  function syncSaves(){
+    markTab();
+    document.querySelectorAll(".saveVideo").forEach(button=>{
+      const on=library.has(button.dataset.save);
+      button.setAttribute("aria-pressed",String(on));
+      button.querySelector("span").textContent=saveLabel(on);
+      button.setAttribute("aria-label",button.getAttribute("aria-label").replace(/^[^·]+· /,on?"담은 영상에서 빼기 · ":"영상 담기 · "));
+    });
+  }
+  function announceSave(text,removed=null){
+    const t=$("#toast");
+    clearTimeout(toastTimer);
+    undoRecord=removed;
+    t.textContent=text;
+    t.classList.toggle("undo",!!removed);
+    if(removed){
+      const undo=document.createElement("button");
+      undo.type="button";
+      undo.textContent="실행 취소";
+      undo.addEventListener("click",undoRemoval);
+      t.appendChild(undo);
+    }
+    t.classList.add("show");
+    toastTimer=setTimeout(()=>{
+      t.classList.remove("show","undo");t.replaceChildren();undoRecord=null;
+    },removed?6500:2300);
+  }
+  function undoRemoval(){
+    if(!undoRecord)return;
+    const {id,index}=undoRecord;
+    refreshLibrary();
+    if(!library.has(id)){
+      const restored=[...library];
+      restored.splice(index,0,id);
+      persistLibrary(new Set(restored));
+    }
+    if(S.tab==="saved")render();
+    syncSaves();
+    announceSave(temporary?"이 창에서만 복원했어요.":"다시 담았어요.");
+  }
+  function toggleSave(button){
+    const id=button.dataset.save;
+    if(!/^[a-zA-Z0-9_-]{11}$/.test(id))return;
+    refreshLibrary();
+    const remove=button.getAttribute("aria-pressed")==="true";
+    const index=[...library].indexOf(id);
+    if(remove!==(index>=0)){
+      if(S.tab==="saved")render();
+      syncSaves();return;
+    }
+    const next=remove?new Set(library):new Set([id,...library]);
+    if(remove)next.delete(id);
+    persistLibrary(next);
+    if(S.tab==="saved"){
+      const focusHere=$("#contentArea").contains(button);
+      const pos=Number(button.closest(".vcard")?.dataset.i||0);
+      render();
+      if(focusHere){
+        const remaining=document.querySelectorAll("#contentArea .saveVideo");
+        (remaining[Math.min(pos,remaining.length-1)]||savedTab).focus({preventScroll:true});
+      }
+    }
+    syncSaves();
+    const notice=remove?"목록에서 뺐어요.":"담은 영상에 추가했어요.";
+    announceSave(temporary?"이 창에서만 반영돼요.":notice,remove?{id,index}:null);
+  }
+  window.addEventListener("storage",event=>{
+    if(event.key===formatKey)lastKind=readFormat();
+    if((event.key===null||event.key===savedKey)&&!temporary){
+      refreshLibrary();
+      if(S.tab==="saved")render();
+      syncSaves();
+    }
+  });
+  function renderLibrary(){
+    const area=$("#contentArea"),more=$("#btnMore");
+    $("#secControls").style.display="none";
+    $("#todayStrip").style.display="none";
+    $("#savedNote").textContent=temporary?"저장이 제한돼 이 창을 닫으면 변경 내용이 사라져요.":"이 기기의 현재 브라우저에 저장돼요.";
+    more.style.display="none";
+    area._list=[];
+    if(!S.vidsReady){
+      $("#formatRow").hidden=true;
+      $("#resultMeta").textContent=S.error?"영상 자료를 불러오지 못했어요.":"담은 영상을 찾고 있어요…";
+      area.replaceChildren();return;
+    }
+    if(indexedRows!==S.vids){
+      catalogue=new Map(S.vids.map(v=>[v.id,v]));
+      indexedRows=S.vids;
+    }
+    const saved=[...library].map(id=>catalogue.get(id)).filter(Boolean);
+    $("#savedTotal").textContent=exact(saved.length)+"편";
+    $("#savedSearch").hidden=!saved.length;
+    if(!saved.length){
+      $("#formatRow").hidden=true;
+      $("#resultMeta").textContent="";
+      area.innerHTML=`<div class="empty savedEmpty">${bookmarkIcon}<b>${library.size?"현재 자료에 담은 영상이 없어요":"아직 담은 영상이 없어요"}</b>영상 옆의 ‘담기’를 누르면 여기에 모여요.<br><button class="btn-icon" type="button" data-browse>영상 보러 가기</button></div>`;
+      return;
+    }
+    const q=$("#savedSearch").value.trim().toLowerCase();
+    const rows=q?saved.filter(v=>v._t.includes(q)||v._c.includes(q)):saved;
+    const groups=splitFormats(rows);
+    const hasCC=saved.some(v=>v.k==="CC");
+    if(initialSavedKind||(S.k==="CC"&&!hasCC)){
+      if(!groups[S.k].length)S.k=portrait(saved[0])?"쇼츠":saved[0].k;
+      initialSavedKind=false;
+    }
+    paintFormats(groups,hasCC);
+    const list=groups[S.k],total=list.length;
+    const show=Math.min(total,S.page*PER);
+    $("#resultMeta").innerHTML=`<span><strong>${formatLabel(S.k)} ${exact(total)}편</strong></span><span>최근 담은 순</span>`;
+    if(!total){
+      const other=formatButtons.find(b=>!b.hidden&&groups[b.dataset.format].length);
+      area.innerHTML=`<div class="empty"><b>${q?'검색 결과가 없어요':'담은 '+formatLabel(S.k)+' 영상이 없어요'}</b>${other?'<button class="btn-icon" type="button" data-switch="'+other.dataset.format+'">'+other.dataset.format+' '+exact(groups[other.dataset.format].length)+'편 보기</button>':"다른 제목이나 채널명을 검색해 보세요."}</div>`;
+      return;
+    }
+    area.innerHTML='<div class="vlist">'+list.slice(0,show).map(cardFace).join("")+'</div>';
+    area._list=list;
+    more.style.display=show<total?"block":"none";
+    more.textContent="더 보기 ("+exact(show)+" / "+exact(total)+")";
+  }
+  $("#savedSearch").addEventListener("input",()=>{S.page=1;render()});
+  function goTab(tab,updateURL=true){
+    if(!["today","all","genres","channels","saved"].includes(tab))return;
+    if($("#modalBg").classList.contains("open"))closeModal();
+    if(tab==="saved"){
+      refreshLibrary();markTab();
+      $("#savedSearch").value="";
+      initialSavedKind=true;
+    }else if(S.tab==="saved"){
+      S.k=lastKind;
+    }
+    if(updateURL){
+      const path=tab==="today"?"#today":"#"+tab;
+      if(location.hash!==path){
+        try{
+          if(tab==="saved"||S.tab==="saved")history.pushState(null,"",path);
+          else if(location.hash)history.replaceState(null,"",path);
+        }catch{}
+      }
+    }
+    S.tab=tab;
+    S.page=1;
+    if(tab==="today"&&S.week){S.week=false;$("#week").classList.remove("on")}
+    document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+    render();
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+  markTab();
 
   function render() {
     const controls = $("#secControls");
+    $("#savedTools").hidden=S.tab!=="saved";
+    $("#snapshot").hidden=S.tab==="saved";
     if(!S.meta||S.tab==="genres"||S.tab==="channels"||(!S.vidsReady&&S.tab==="all"))paintFormats(null);
     document.querySelectorAll("#tabs button,#kindRow button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.classList.contains("on"))));
     if(!S.meta){
@@ -853,6 +1115,7 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
       $("#contentArea").innerHTML=S.error?"":'<div class="empty"><div class="spinner"></div></div>';
       return;
     }
+    if(S.tab==="saved")return renderLibrary();
     if (S.tab === "genres") {
       controls.style.display = "none";
       $("#btnMore").style.display = "none";
@@ -1114,6 +1377,8 @@ const assistants=[
   }
   $("#modalBg").addEventListener("click", async e=>{
     if(e.target.id==="modalBg")return closeModal();
+    const save=e.target.closest("button[data-save]");
+    if(save)return toggleSave(save);
     const act=e.target.closest("[data-act]")?.dataset.act;
     if(act==="close")return closeModal();
     if(act==="address")return copyBox($("#address"),$("#addressStatus"),"주소를 복사했어요.");
@@ -1171,16 +1436,7 @@ const assistants=[
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-tab]");
     if (!b) return;
-    document.querySelectorAll("#tabs button").forEach((x) => x.classList.remove("on"));
-    b.classList.add("on");
-    S.tab = b.dataset.tab;
-    if(S.tab==="today"&&S.week){
-      S.week=false;$("#week").classList.remove("on");
-    }
-    S.page = 1;
-    window.scrollTo({ top: 0, behavior: "auto" });
-    if (S.tab === "channels") $("#kindRow").style.display = "none";
-    render();
+    goTab(b.dataset.tab);
   });
   $("#btnFilterToggle").addEventListener("click", () => {
     const open = $("#filterDrawer").classList.toggle("open");
@@ -1219,27 +1475,26 @@ const assistants=[
   $("#btnMore").addEventListener("click", () => { S.page++; render(); });
 
   $("#contentArea").addEventListener("keydown",e=>{
-    if((e.key==="Enter"||e.key===" ")&&e.target.matches(".vcard,.gcard")){e.preventDefault();e.target.click()}
+    if((e.key==="Enter"||e.key===" ")&&e.target.matches(".gcard")){e.preventDefault();e.target.click()}
   });
   $("#contentArea").addEventListener("click", (e) => {
+    const save=e.target.closest("button[data-save]");
+    if(save)return toggleSave(save);
+    if(e.target.closest("[data-browse]"))return goTab("today");
     const alternate=e.target.closest("button[data-switch]");
     if(alternate){chooseFormat(alternate.dataset.switch);$("#formatRow [aria-pressed=true]").focus({preventScroll:true});return}
     const gc = e.target.closest(".gcard[data-g]");
     if (gc) {
       S.g = gc.dataset.g;
       $("#genreSel").value = S.g;
-      S.tab = "all";
-      S.page = 1;
-      document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x.dataset.tab === "all"));
-      render();
-      window.scrollTo({ top: 0, behavior: "auto" });
+      goTab("all");
       return;
     }
     const vc = e.target.closest(".vcard[data-i]");
     if (vc) {
       const list = $("#contentArea")._list || [];
       const v = list[Number(vc.dataset.i)];
-      if(v){vc.focus({preventScroll:true});openModal(v)}
+      if(v){vc.querySelector(".openVideo").focus({preventScroll:true});openModal(v)}
     }
   });
 $("#btnShareApp").addEventListener("click",async()=>{
@@ -1280,8 +1535,8 @@ $("#btnShareApp").addEventListener("click",async()=>{
   if(embedded&&!isStandalone())$("#inApp").hidden=false;
   $("#inApp").addEventListener("click",openInstallHelp);
   const h=location.hash.slice(1);
-  readFormatLink();
-  if(["all","channels","genres","today"].includes(h)) S.tab=h;
+  if(!readFormatLink()) S.k=lastKind;
+  if(["all","channels","genres","today","saved"].includes(h)) S.tab=h;
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===S.tab));
   boot();
 
