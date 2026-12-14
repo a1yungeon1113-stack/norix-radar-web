@@ -1,7 +1,7 @@
 "use strict";
 const ROOT=self.registration.scope;
 const PREFIX="norix-radar@"+ROOT+"#";
-const CACHE=PREFIX+"64f37d5f94ff32c9";
+const CACHE=PREFIX+"a709d2ce1a92d579";
 const ASSETS={
   "apple-touch-icon.png": "d2c3c742945ef8c38e23b000f8c7598b2989043a2ca745f8a1ffa53dedcf8628",
   "data/channels.json": "65e60a6c1bc7be1d6901d7ff535d90da7366e815dca44aadd943590243a123f0",
@@ -13,7 +13,7 @@ const ASSETS={
   "icon-512.png": "e0ceb866ba07090d3e8609ac1faae9263c8753e974482c9fe2bafc0f31e12772",
   "icon-maskable-512.png": "1c256194cbd2b8eff6421ad6102879d2cf129b0e6b0633b00ce2c5cea0f8ae3c",
   "icon.svg": "46a526192e8f491237f287aa1661a82a65186a809d7ea01838fa6fe793193e2a",
-  "index.html": "094705c21798a53dc16c5945d1b0c5b9e493093d2d7cece00f7730e014375ffa",
+  "index.html": "d41a3862a44eb67b82520f9d89e1074bc61782dd17e1b8fe937e5ce04b888f2c",
   "manifest.webmanifest": "c809c52e4918c6310953c2b71eef763c88554ff61cc1217cad0bb2f3be32dc4d"
 };
 const urlFor=f=>new URL(f,ROOT).href;
