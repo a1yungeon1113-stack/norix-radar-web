@@ -1036,6 +1036,18 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
 .genrePin[aria-pressed=false] g{transform-origin:center;transform:rotate(35deg)}
 .genrePin[aria-pressed=true] svg{background:var(--gold);border-color:#181818}
 .genrePin[aria-pressed=true] .pinHead{fill:currentColor}
+.canReorder .genrePin[aria-pressed=true]{
+  touch-action:none;cursor:grab;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none
+}
+#genreGrid .pinSource .genreTile{opacity:.58}
+#genreGrid .pinSource .genrePin{cursor:grabbing}
+#genreGrid .pinTarget .genreTile{outline:4px solid var(--gold);outline-offset:-3px;box-shadow:0 0 0 2px #161616}
+.pinBadge{
+  position:fixed;top:0;left:0;z-index:50;pointer-events:none;
+  max-width:calc(100vw - 12px);padding:7px 14px;border-radius:22px;
+  border:2px solid #171717;background:var(--gold);color:#121212;
+  font-size:1.25rem;font-weight:850;line-height:1.35;white-space:nowrap
+}
 .genrePin:focus-visible{outline:3px solid #121212;outline-offset:-5px;box-shadow:inset 0 0 0 4px white}
 @media(forced-colors:active){.genrePin svg{stroke:ButtonText}.genrePin[aria-pressed=true] svg{outline:2px solid Highlight}}
 
@@ -1949,13 +1961,25 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     function set(names,name,on) {
       const rest=read(names).filter(n=>n!==name);
       current=on?[name,...rest]:rest;
+      return persist();
+    }
+    function move(names,name,destination) {
+      const list=read(names);
+      const from=list.indexOf(name),to=list.indexOf(destination);
+      if(from<0||to<0||from===to)return null;
+      current=list.slice();
+      current.splice(from,1);
+      current.splice(to,0,name);
+      return persist();
+    }
+    function persist(){
       if(!temporary){
         try {localStorage.setItem(key,JSON.stringify(current));}
         catch {temporary=true;}
       }
       return !temporary;
     }
-    return {key,read,set};
+    return {key,read,set,move};
   })();
 
   const pinIcon='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><path class="pinHead" d="M7 3h10l-1.7 3.1.6 5.1 2.8 2.6V15H5.3v-1.2l2.8-2.6.6-5.1Z"/><path d="M12 15v6.5"/></g></svg>';
@@ -1976,8 +2000,12 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       item.append(pin);
     }
     const names=[...entries.keys()];
+    let gesture=null,skipClick=false;
+    const instruction="노란 핀을 길게 눌러 순서를 바꿔요";
     function sync(){
+      cancel();
       const pinned=genrePins.read(names);
+      grid.classList.toggle("canReorder",pinned.length>1);
       const order=[...pinned,...names.filter(name=>!pinned.includes(name))];
       const focus=grid.contains(document.activeElement)?document.activeElement:null;
       for(const [i,name] of order.entries()){
@@ -1986,6 +2014,14 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
           const on=pinned.includes(name);
           pin.setAttribute("aria-pressed",String(on));
           pin.title=on?"고정 해제":"맨 위에 고정";
+          if(on&&pinned.length>1){
+            pin.title+=" · "+instruction;
+            pin.setAttribute("aria-description","짧게 누르면 고정 해제. 길게 눌러 옮기거나 방향키로 순서 변경.");
+            pin.setAttribute("aria-keyshortcuts","ArrowLeft ArrowRight ArrowUp ArrowDown");
+          }else{
+            pin.removeAttribute("aria-description");
+            pin.removeAttribute("aria-keyshortcuts");
+          }
         }
         if(grid.children[i]!==item)grid.insertBefore(item,grid.children[i]);
       }
@@ -1993,20 +2029,151 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     }
     genrePinViews.set(grid,sync);
     sync();
+    const label=name=>genreCovers.get(name)?.title||name;
+    function notifyPin(saved,message){
+      if(!$("#toast").matches(".undo.show"))
+        toast(saved?message:message+". 이 창에서만 유지돼요.");
+    }
+    function place(pin,destination,keyboard=false){
+      const name=pin.dataset.pin;
+      const saved=genrePins.move(names,name,destination);
+      sync();
+      if(saved===null)return;
+      if(keyboard)pin.scrollIntoView({block:"nearest",behavior:"instant"});
+      const position=Array.from(grid.children).indexOf(pin.parentElement)+1;
+      notifyPin(saved,label(name)+" · "+position+"번으로 옮겼어요");
+    }
+
+    const handle=".canReorder .genrePin[aria-pressed=true]";
+    grid.addEventListener("keydown",event=>{
+      const pin=event.target.closest(handle);
+      if(!pin||event.altKey||event.ctrlKey||event.metaKey||gesture)return;
+      const columns=getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+      const offset={ArrowLeft:-1,ArrowRight:1,ArrowUp:-columns,ArrowDown:columns}[event.key];
+      if(!offset)return;
+      event.preventDefault();
+      const pinned=genrePins.read(names);
+      const destination=pinned[pinned.indexOf(pin.dataset.pin)+offset];
+      if(destination)place(pin,destination,true);
+    });
+
+    // Keep the grid still until release so the slot under the finger never jumps.
+    function preview(g){
+      const item=document.elementFromPoint(g.x,g.y)?.closest("#genreGrid > li");
+      const next=item?.querySelector(handle)?.dataset.pin;
+      if(g.target!==next){
+        entries.get(g.target)?.classList.remove("pinTarget");
+        g.target=next;
+        if(next&&next!==g.name)item.classList.add("pinTarget");
+        const pos=next?Array.from(grid.children).indexOf(item)+1:0;
+        g.badge.textContent=label(g.name)+(pos?" · "+pos+"번":" · 취소");
+      }
+      const x=Math.max(6,Math.min(g.x-g.badge.offsetWidth/2,innerWidth-g.badge.offsetWidth-6));
+      const y=Math.max(6,g.y-g.badge.offsetHeight-58);
+      g.badge.style.transform="translate("+x+"px,"+y+"px)";
+    }
+    function scrollEdge(g){
+      g.frame=0;
+      if(!grid.isConnected)return cancel();
+      const top=Math.max(0,$(".sticky-top").getBoundingClientRect().bottom);
+      const delta=g.y<top+35?-8:g.y>innerHeight-46&&g.last.getBoundingClientRect().bottom>innerHeight?8:0;
+      if(delta&&g.moved){
+        const before=scrollY;
+        window.scrollBy({top:delta,behavior:"instant"});
+        if(before!==scrollY){
+          preview(g);
+          g.frame=requestAnimationFrame(()=>scrollEdge(g));
+        }
+      }
+    }
+    function start(g){
+      if(gesture!==g||g.badge)return;
+      clearTimeout(g.timer);
+      skipClick=true;
+      if(!$("#toast").matches(".undo.show"))$("#toast").classList.remove("show");
+      g.last=Array.from(grid.querySelectorAll(handle)).at(-1).parentElement;
+      g.badge=document.createElement("span");
+      g.badge.className="pinBadge";
+      g.badge.setAttribute("aria-hidden","true");
+      document.body.append(g.badge);
+      g.pin.parentElement.classList.add("pinSource");
+      g.target=null;
+      preview(g);
+    }
+    function finish(drop){
+      const g=gesture;
+      if(!g)return;
+      gesture=null;
+      clearTimeout(g.timer);
+      cancelAnimationFrame(g.frame);
+      g.listeners.abort();
+      if(!drop)skipClick=true;
+      g.badge?.remove();
+      g.pin.parentElement?.classList.remove("pinSource");
+      entries.get(g.target)?.classList.remove("pinTarget");
+      if(g.pin.hasPointerCapture(g.id))g.pin.releasePointerCapture(g.id);
+      if(drop&&g.badge&&g.target&&g.target!==g.name)place(g.pin,g.target);
+    }
+    function cancel(){finish(false)}
+    grid.addEventListener("pointerdown",event=>{
+      if(!event.isPrimary||event.button!==0)return;
+      skipClick=false;
+      const pin=event.target.closest(handle);
+      if(!pin)return;
+      const g=gesture={pin,name:pin.dataset.pin,id:event.pointerId,x:event.clientX,y:event.clientY,
+        listeners:new AbortController()};
+      pin.setPointerCapture(g.id);
+      const opts={signal:g.listeners.signal};
+      g.timer=setTimeout(()=>start(g),300);
+      pin.addEventListener("pointermove",e=>{
+        if(e.pointerId!==g.id)return;
+        g.x=e.clientX;g.y=e.clientY;
+        if(Math.hypot(g.x-event.clientX,g.y-event.clientY)>9){
+          g.moved=true;
+          if(!g.badge&&e.pointerType!=="mouse")return cancel();
+          start(g);
+        }
+        if(g.badge){
+          preview(g);
+          if(g.moved&&!g.frame)g.frame=requestAnimationFrame(()=>scrollEdge(g));
+        }
+      },opts);
+      pin.addEventListener("pointerup",e=>{
+        if(e.pointerId!==g.id)return;
+        g.x=e.clientX;g.y=e.clientY;
+        // A fast previous swipe can suppress the browser's next synthesized click.
+        if(!g.badge&&e.pointerType==="touch"){
+          const tapped=document.elementFromPoint(g.x,g.y)?.closest(".genrePin")===pin;
+          cancel();
+          if(tapped)togglePin(pin,false);
+          return;
+        }
+        if(g.badge)preview(g);
+        finish(true);
+      },opts);
+      for(const type of ["pointercancel","lostpointercapture"])pin.addEventListener(type,cancel,opts);
+      for(const type of ["blur","pagehide","resize"])window.addEventListener(type,cancel,opts);
+      window.addEventListener("pointerdown",cancel,{...opts,capture:true});
+      window.addEventListener("keydown",e=>{if(e.key==="Escape")cancel()},opts);
+    });
+    grid.addEventListener("contextmenu",e=>{if(e.target.closest(handle))e.preventDefault()});
+    grid.addEventListener("click",e=>{
+      if(skipClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation()}
+    },true);
     grid.addEventListener("click",event=>{
       const pin=event.target.closest("button.genrePin");
       if(!pin)return;
       event.stopPropagation();
+      togglePin(pin,event.detail===0);
+    });
+    function togglePin(pin,keyboard){
       const name=pin.dataset.pin, on=pin.getAttribute("aria-pressed")!=="true";
       const saved=genrePins.set(names,name,on);
       sync();
-      if(event.detail===0)pin.scrollIntoView({block:"nearest",behavior:"instant"});
-      const title=genreCovers.get(name)?.title||name;
-      const notice=title+(on?" · 맨 위에 고정했어요":" · 고정을 해제했어요");
-      if(!$("#toast").matches(".undo.show")){
-        toast(saved?notice:notice+". 이 창에서만 유지돼요.");
-      }
-    });
+      if(keyboard)pin.scrollIntoView({block:"nearest",behavior:"instant"});
+      const notice=label(name)+(on?" · 맨 위에 고정했어요":" · 고정을 해제했어요");
+      notifyPin(saved,on&&saved&&grid.querySelectorAll(handle).length===2?instruction:notice);
+    }
   }
   window.addEventListener("storage",event=>{
     if(event.key===genrePins.key||event.key===null)genrePinViews.get($("#genreGrid"))?.();
