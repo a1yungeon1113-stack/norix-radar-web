@@ -365,6 +365,55 @@
   .meta-pill{font-size:.875rem}
   @media(max-width:440px){.meta-pill{display:none}}
   .head-row{flex-wrap:wrap}
+.formatRow{display:flex;align-items:stretch;gap:6px;padding:9px 0}
+  .formatRow button{
+    --format-color:#ff9898;display:flex;align-items:center;justify-content:center;
+    flex:1 1 0;gap:7px;min-width:0;min-height:48px;padding:5px 6px;
+    color:#c3cee0;font-size:1.125rem;font-weight:800;line-height:1.25;
+    background:var(--s1);border:1px solid var(--line);border-radius:11px;cursor:pointer;
+  }
+  .formatRow [data-format="롱폼"]{--format-color:#9dc5ff}
+  .formatRow [data-format="CC"]{--format-color:var(--grn);flex:.72 1 0}
+  .formatRow [aria-pressed="true"]{background:#351f28;color:var(--format-color);border-color:#ed838b}
+  .formatRow [data-format="롱폼"][aria-pressed="true"]{background:#172d49;border-color:#81b3f4}
+  .formatRow [data-format="CC"][aria-pressed="true"]{background:#122f28;border-color:var(--grn)}
+  .formatName{display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .formatName:before{content:"";box-sizing:border-box;width:12px;height:20px;border:2px solid currentColor;border-radius:3px}
+  [data-format="롱폼"] .formatName:before{width:21px;height:13px}
+  [data-format="CC"] .formatName:before{display:none}
+  .formatCount{font-size:.9375rem;line-height:1.3;font-variant-numeric:tabular-nums;font-weight:700}
+  .formatRow button[aria-pressed="false"] .formatCount{color:#a8b5ca}
+  .formatRow button:focus-visible{outline:2px solid white;outline-offset:1px}
+  .vcard,.gcard{scroll-margin-top:calc(190px + env(safe-area-inset-top,0px))}
+  .formatRow button{flex-wrap:wrap;row-gap:2px}
+  .quick-row .chip{flex:1 1 auto}
+  #kindRow[data-channels] .chip{flex:none}
+  #filterDrawer .today-strip{margin:0}
+  #filterDrawer .tstat{padding:7px 9px}
+  .vcard.proportional.horizontal{display:block;padding:0}
+  .proportional.horizontal .thumb-wrap{width:100%;aspect-ratio:16/9;border-radius:0}
+  .proportional.horizontal .dateLabel{font-variant-numeric:tabular-nums}
+  .proportional.horizontal .vbody{padding:12px 14px 14px;gap:7px}
+  .proportional.horizontal .vtitle{line-height:1.38;text-wrap:pretty}
+  .proportional.horizontal .vNumbers{gap:5px 16px}
+  .mHead.horizontal .m-thumb{position:relative;overflow:hidden;aspect-ratio:16/9}
+  .mHead.horizontal .wideArt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .mHead.horizontal .artTop{gap:10px}
+  .mHead.horizontal .typeLine{margin:0}
+  .empty button[data-switch]{margin-top:12px}
+  @media(max-width:390px){
+    .formatRow.hasCC button{flex-direction:column;font-size:1rem}
+    .formatRow.hasCC .formatCount{font-size:.875rem}
+  }
+  @media(max-width:374px){
+    .formatRow{gap:5px}
+    .formatRow button{padding:4px 3px;font-size:1rem;column-gap:5px}
+    .formatCount{font-size:.875rem}
+    .quick-row{gap:5px}
+    .quick-row .chip{padding-inline:7px;font-size:.9375rem}
+    .proportional.horizontal .vbody{padding:10px 12px 12px}
+  }
+  @media(max-height:520px){.sticky-top{position:static}}
 
 </style>
 </head>
@@ -388,6 +437,18 @@
       <button data-tab="channels">📺 채널</button>
     </nav>
     <div class="progress" id="progress"><i></i></div>
+<div id="formatRow" class="formatRow" role="group" aria-label="영상 형식">
+      <button type="button" data-format="쇼츠" aria-label="쇼츠" aria-describedby="shortCount" aria-controls="contentArea" aria-pressed="true">
+        <span class="formatName">쇼츠</span><span class="formatCount" id="shortCount"></span>
+      </button>
+      <button type="button" data-format="롱폼" aria-label="롱폼" aria-describedby="longCount" aria-controls="contentArea" aria-pressed="false">
+        <span class="formatName">롱폼</span><span class="formatCount" id="longCount"></span>
+      </button>
+      <button type="button" data-format="CC" aria-label="CC" aria-describedby="ccCount" aria-controls="contentArea" aria-pressed="false" hidden>
+        <span class="formatName">CC</span><span class="formatCount" id="ccCount"></span>
+      </button>
+    </div>
+
   </div>
 
   <div id="snapshot"></div>
@@ -403,11 +464,6 @@
       <button class="chip hot" id="btnUnder100k" aria-label="구독자 10만 미만" type="button">🔥 10만↓</button>
       <button class="chip hot" id="btnRatio10" aria-label="구독자 대비 조회수 10배 이상" type="button">⚡ 10배+</button>
       <button class="chip" id="week" type="button" aria-label="최근 7일 업로드">최근 7일</button>
-      <button class="chip on" data-k="전체" type="button">전체</button>
-      <button class="chip" data-k="쇼츠" type="button">쇼츠</button>
-      <button class="chip" data-k="롱폼" type="button">롱폼</button>
-      <button class="chip" data-k="해외쇼츠" type="button">해외</button>
-      <button class="chip" data-k="CC" type="button">CC</button>
     </div>
     <div id="filterDrawer" class="drawer">
       <div class="filter-row">
@@ -420,12 +476,15 @@
           <option value="found">최근 발견 순</option>
         </select>
       </div>
+      <select class="sel" id="shortRegion" aria-label="쇼츠 지역">
+        <option value="">국내·해외 쇼츠</option><option value="쇼츠">국내 쇼츠만</option><option value="해외쇼츠">해외 쇼츠만</option>
+      </select>
       <select class="sel" id="chSort" aria-label="채널 정렬" hidden>
         <option value="best">최고 조회수 순</option><option value="n">영상 수 순</option><option value="sub">구독자 순</option>
       </select>
+  <div id="todayStrip" class="today-strip" style="display:none"></div>
     </div>
   </section>
-  <div id="todayStrip" class="today-strip" style="display:none"></div>
   <div id="resultMeta" role="status" class="result-meta"></div>
   <div id="contentArea"></div>
   <button id="btnMore" class="more-btn" style="display:none" type="button">더 보기</button>
@@ -501,7 +560,7 @@
   }
   /* ────────── 상태 ────────── */
   const S = {
-    tab: "today", k: "전체", g: "전체", q: "", sort: "v",
+    tab: "today", k: "쇼츠", region: "", g: "전체", q: "", sort: "v",
     week:false, under: false, ratio10: false, page: 1,
     today: [], vids: [], chs: [],
     vidsReady: false, chsReady: false, vProgress: 0, error: "",
@@ -635,7 +694,6 @@ const exact = n => Number(n).toLocaleString("ko-KR");
   function filtered() {
     let a = baseList();
     if(S.week) a=a.filter(v=>v.d>=firstDay()&&v.d<=S.meta.todayDate);
-    if (S.k !== "전체") a = a.filter((v) => v.k === S.k);
     if (S.g !== "전체") a = a.filter((v) => v.g === S.g);
     if (S.under) a = a.filter((v) => v.sub > 0 && v.sub < 100000);
     if (S.ratio10) a = a.filter((v) => v._r >= 10);
@@ -643,7 +701,7 @@ const exact = n => Number(n).toLocaleString("ko-KR");
       const q = S.q.toLowerCase();
       a = a.filter((v) => v._t.indexOf(q) >= 0 || v._c.indexOf(q) >= 0);
     }
-    return sortList(a.slice());
+    return splitFormats(a);
   }
   function filteredChannels() {
     let a = S.chs.slice();
@@ -669,20 +727,20 @@ function portrait(v){
   function typeLine(v,showDate=true){
     return `<div class="typeLine">
       <span class="kindName ${kBadgeClass(v.k)}">${esc(v.k)}</span>
-      ${showDate?'<span class="dateLabel">'+esc(dayTxt(v.d))+'</span>':""}
+      ${showDate?'<span class="dateLabel">'+fmtDur(v.s)+' · '+esc(dayTxt(v.d))+'</span>':""}
       ${v._r>0?'<strong class="metric '+(v._r>=10?"hot":"")+'" aria-label="구독자 대비 조회수 '+ratioTxt(v._r)+'">'+ratioTxt(v._r)+'</strong>':""}
     </div>`;
   }
-  function shortImage(v,detail=false){
+  function videoImage(v,detail=false){
     const main=thumb(v.id,"maxresdefault"), fallback=thumb(v.id);
     const retry="if(!this.dataset.retried){this.dataset.retried='1';this.src='"+fallback+"'}else{this.hidden=true;this.nextElementSibling.hidden=false}";
-    return `<img src="${main}" class="shortArt" ${detail?'loading="eager"':'loading="lazy"'} decoding="async" alt=""
+    return `<img src="${main}" class="${portrait(v)?'shortArt':'wideArt'}" ${detail?'loading="eager"':'loading="lazy"'} decoding="async" alt=""
       onerror="${retry}" onload="if(this.naturalWidth<=120){${retry}}">
       <span hidden class="noArt">썸네일 없음</span>`;
   }
   function shortCard(v,i,note){
     return `<div role="button" tabindex="0" class="vcard proportional vertical" data-i="${i}">
-      <div class="thumb-wrap">${shortImage(v)}</div>
+      <div class="thumb-wrap">${videoImage(v)}</div>
       <div class="vbody">
         <div class="typeLine"><span class="kindName ${kBadgeClass(v.k)}">${esc(v.k)}</span><span class="shortDuration">${fmtDur(v.s)}</span></div>
         <div class="vtitle">${esc(v.t)}</div>
@@ -696,13 +754,11 @@ function portrait(v){
     </div>`;
   }
   function cardFace(v,i){
-    const shape=portrait(v)?"vertical":"horizontal";
     const note=[v.c,v.g!=="미분류"?v.g:"",v.f!=="모름"?v.f:""].filter(Boolean).map(esc).join(" · ");
     if(portrait(v))return shortCard(v,i,note);
-    return `<div role="button" tabindex="0" class="vcard proportional ${shape}" data-i="${i}">
+    return `<div role="button" tabindex="0" class="vcard proportional horizontal" data-i="${i}">
       <div class="thumb-wrap">
-        <img src="${thumb(v.id)}" loading="lazy" decoding="async" alt="" onerror="this.style.visibility='hidden'">
-        <span class="dur">${fmtDur(v.s)}</span>
+        ${videoImage(v)}
       </div>
       <div class="vbody">
         ${typeLine(v)}
@@ -713,25 +769,84 @@ function portrait(v){
     </div>`;
   }
   function detailFace(v){
-    const vertical=portrait(v);
-    if(vertical)return `<div class="mHead vertical">
+    return `<div class="mHead ${portrait(v)?'vertical':'horizontal'}">
         <div class="artTop">${typeLine(v,false)}<button type="button" data-act="close" class="artClose" aria-label="상세 화면 닫기">닫기</button></div>
-        <div class="m-thumb">${shortImage(v,true)}</div>
+        <div class="m-thumb">${videoImage(v,true)}</div>
         <div class="m-title">${esc(v.t)}</div>
         <div class="m-sub">${esc(v.c)} · ${fmtDur(v.s)}${v.hk?" · "+esc(v.hk):""}</div>
       </div>`;
-    return `<div class="mHead horizontal">
-        <img class="m-thumb" src="${thumb(v.id,"hqdefault")}" alt="" onerror="this.onerror=null;this.src='${thumb(v.id)}'">
-        <div class="m-info">
-          ${typeLine(v,false)}
-          <div class="m-title">${esc(v.t)}</div>
-          <div class="m-sub">${esc(v.c)}${v.hk?" · "+esc(v.hk):""}</div>
-        </div>
-      </div>`;
   }
+
+const formatButtons = Array.from(document.querySelectorAll("#formatRow button"));
+  function formatLabel(kind){
+    return kind==="쇼츠" && S.region ? (S.region==="해외쇼츠"?"해외 쇼츠":"국내 쇼츠") : kind;
+  }
+  function paintFormats(groups){
+    const videos=S.tab==="today"||S.tab==="all";
+    const hasCC=S.tab==="all"||S.today.some(v=>v.k==="CC");
+    if(S.tab==="today"&&!hasCC&&S.k==="CC")S.k="쇼츠";
+    $("#formatRow").hidden=!videos;
+    $("#formatRow").classList.toggle("hasCC",hasCC);
+    $("#shortRegion").hidden=!videos||S.k!=="쇼츠";
+    for(const button of formatButtons){
+      const kind=button.dataset.format;
+      button.hidden=kind==="CC"&&!hasCC;
+      button.setAttribute("aria-pressed",String(kind===S.k));
+      const badge=button.querySelector(".formatCount");
+      const count=groups?exact(groups[kind].length):"";
+      if(badge.textContent!==count)badge.textContent=count;
+    }
+  }
+  function splitFormats(rows){
+    const groups={"쇼츠":[],"롱폼":[],"CC":[]};
+    for(const v of rows){
+      if(portrait(v)){
+        if(!S.region||S.region===v.k)groups["쇼츠"].push(v);
+      }else if(v.k==="롱폼"||v.k==="CC"){
+        groups[v.k].push(v);
+      }
+    }
+    return groups;
+  }
+  function chooseFormat(kind){
+    if(!formatButtons.some(b=>!b.hidden&&b.dataset.format===kind))return;
+    S.k=kind;
+    S.page=1;
+    if(S.tab==="today"&&(location.hash==="#shorts"||location.hash==="#long")){
+      try{history.replaceState(history.state,"",kind==="롱폼"?"#long":"#shorts")}catch{}
+    }
+    render();
+    window.scrollTo({top:0,behavior:"auto"});
+  }
+  function emptyFormat(groups){
+    const other=formatButtons.find(b=>!b.hidden&&groups[b.dataset.format].length);
+    const header=`<b>조건에 맞는 ${formatLabel(S.k)} 영상이 없어요</b>`;
+    const next=other?`<button class="btn-icon" data-switch="${other.dataset.format}" type="button">${formatLabel(other.dataset.format)} ${exact(groups[other.dataset.format].length)}편 보기</button>`:
+      '필터를 풀거나 다른 말로 검색해 보세요.';
+    return `<div class="empty">${header}${next}</div>`;
+  }
+  $("#formatRow").addEventListener("click",e=>{
+    const button=e.target.closest("button[data-format]");
+    if(button)chooseFormat(button.dataset.format);
+  });
+  $("#shortRegion").addEventListener("change",e=>{
+    S.region=e.target.value;
+    S.page=1;
+    render();
+  });
+  function readFormatLink(){
+    const key=location.hash.slice(1);
+    if(key!=="shorts"&&key!=="long")return false;
+    S.k=key==="long"?"롱폼":"쇼츠";
+    return true;
+  }
+  window.addEventListener("hashchange",()=>{
+    if(readFormatLink())$('#tabs [data-tab="today"]').click();
+  });
 
   function render() {
     const controls = $("#secControls");
+    if(!S.meta||S.tab==="genres"||S.tab==="channels"||(!S.vidsReady&&S.tab==="all"))paintFormats(null);
     document.querySelectorAll("#tabs button,#kindRow button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.classList.contains("on"))));
     if(!S.meta){
       $("#resultMeta").textContent=S.error?"자료 연결 실패":"목록을 불러오고 있어요…";
@@ -748,6 +863,7 @@ function portrait(v){
     controls.style.display = "flex";
     const isCh = S.tab === "channels";
     $("#kindRow").style.display="flex";
+    $("#kindRow").toggleAttribute("data-channels",isCh);
     document.querySelectorAll("#kindRow button").forEach(b=>b.hidden=isCh&&b.id!=="btnUnder100k");
     $("#sortSel").hidden=isCh; $("#chSort").hidden=!isCh;
     $("#genreSel").style.gridColumn=isCh?"1 / -1":"auto";
@@ -763,13 +879,17 @@ function portrait(v){
       $("#btnMore").style.display = "none";
       return;
     }
-    const list = filtered();
+    const groups = filtered();
+    paintFormats(groups);
+    const list = sortList(groups[S.k]);
+    const found = Object.values(groups).reduce((n,items)=>n+items.length,0);
     const total = list.length;
     const show = Math.min(total, S.page * PER);
     const info = [S.week?"업로드 "+dayTxt(firstDay())+"~"+dayTxt(S.meta.todayDate):"",S.g !== "전체" ? S.g : "", S.under ? "10만↓" : "", S.ratio10 ? "10배+" : "", S.q ? `"${S.q}"` : ""].filter(Boolean).join(" · ");
-    $("#resultMeta").innerHTML = `<span><strong>${total.toLocaleString()}</strong>건${info ? " · " + esc(info) : ""}</span><span>${S.partial ? "일부만 받음" : "눌러서 상세"}</span>`;
+    $("#resultMeta").innerHTML = `<span><strong>${formatLabel(S.k)} ${exact(total)}편</strong>${info ? " · " + esc(info) : ""}</span><span>${S.partial ? "일부만 받음" : "전체 "+exact(found)+"편"}</span>`;
     if (!total) {
-      $("#contentArea").innerHTML = `<div class="empty"><b>조건에 맞는 영상이 없어요</b>필터를 풀거나 다른 말로 검색해 보세요.</div>`;
+      $("#contentArea")._list=[];
+      $("#contentArea").innerHTML=emptyFormat(groups);
       $("#btnMore").style.display = "none";
       return;
     }
@@ -1085,12 +1205,6 @@ const assistants=[
       b.classList.toggle("on", S.ratio10);
       S.page = 1; render(); return;
     }
-    if (b.dataset.k) {
-      document.querySelectorAll("#kindRow button[data-k]").forEach((x) => x.classList.remove("on"));
-      b.classList.add("on");
-      S.k = b.dataset.k;
-      S.page = 1; render();
-    }
   });
   $("#genreSel").addEventListener("change", (e) => { S.g = e.target.value; S.page = 1; render(); });
   $("#sortSel").addEventListener("change", (e) => { S.sort = e.target.value; S.page = 1; render(); });
@@ -1108,6 +1222,8 @@ const assistants=[
     if((e.key==="Enter"||e.key===" ")&&e.target.matches(".vcard,.gcard")){e.preventDefault();e.target.click()}
   });
   $("#contentArea").addEventListener("click", (e) => {
+    const alternate=e.target.closest("button[data-switch]");
+    if(alternate){chooseFormat(alternate.dataset.switch);$("#formatRow [aria-pressed=true]").focus({preventScroll:true});return}
     const gc = e.target.closest(".gcard[data-g]");
     if (gc) {
       S.g = gc.dataset.g;
@@ -1164,6 +1280,7 @@ $("#btnShareApp").addEventListener("click",async()=>{
   if(embedded&&!isStandalone())$("#inApp").hidden=false;
   $("#inApp").addEventListener("click",openInstallHelp);
   const h=location.hash.slice(1);
+  readFormatLink();
   if(["all","channels","genres","today"].includes(h)) S.tab=h;
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===S.tab));
   boot();
