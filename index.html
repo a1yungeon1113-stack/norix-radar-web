@@ -13,6 +13,44 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script id="radar-theme">
+(() => {
+  const key = 'norix-radar:theme:v1';
+  const root = document.documentElement;
+  const bar = document.querySelector('meta[name="theme-color"]');
+  const scheme = window.matchMedia?.('(prefers-color-scheme: dark)');
+  const valid = value => value === 'night' || value === 'day' ? value : null;
+  let preference = null;
+  try { preference = valid(localStorage.getItem(key)); } catch {}
+  function paint() {
+    const mode = preference || (scheme?.matches ? 'night' : 'day');
+    root.dataset.theme = mode;
+    bar.content = mode === 'night' ? '#121212' : '#ffffff';
+    for (const b of document.querySelectorAll('#themeModes button')) {
+      b.setAttribute('aria-pressed', String(mode === b.dataset.mode));
+    }
+  }
+  // Decide before first paint, then attach the header controls after parsing.
+  paint();
+  document.addEventListener('DOMContentLoaded', () => {
+    paint();
+    for (const b of document.querySelectorAll('#themeModes button')) {
+      b.addEventListener('click', () => {
+        preference = b.dataset.mode;
+        paint();
+        try { localStorage.setItem(key, preference); } catch {}
+      });
+    }
+  }, {once:true});
+  if (scheme?.addEventListener) scheme.addEventListener('change', paint);
+  else scheme?.addListener?.(paint);
+  window.addEventListener('storage', event => {
+    if (event.key !== key && event.key !== null) return;
+    preference = valid(event.newValue);
+    paint();
+  });
+})();
+</script>
 <style>
   :root {
     --bg: #0b0e14;
@@ -662,6 +700,79 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
   #modalBody .m-btn{flex-basis:8.5rem}
 }
 
+/* Both controls stay in the header, including when the install button is hidden. */
+#themeModes{
+  display:flex;gap:2px;padding:3px;flex:none;align-items:center;
+  background:var(--s2);border-radius:15px;
+}
+#themeModes button{
+  display:grid;place-items:center;width:46px;height:48px;
+  border:0;border-radius:12px;cursor:pointer;background:transparent;color:var(--ink);
+  font-size:1.25rem;
+}
+#themeModes button[aria-pressed=true]{color:#121212;background:var(--gold)}
+#themeModes button:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
+#themeModes svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#themeModes [aria-pressed=true] svg :is(path,circle){fill:currentColor}
+#btnInstall{min-height:54px;padding-inline:11px;justify-content:center}
+.head-row{gap:6px}
+.head-btns{gap:6px}
+@media(max-width:639px){.meta-pill{display:none}}
+@media(max-width:409px){
+  #themeModes button{width:44px}
+  #btnInstall{padding-inline:9px}
+  .brand{gap:6px}
+}
+@media(max-width:384px){
+  .brand h1{font-size:1.25rem}
+  .head-btns{gap:4px}
+  #btnInstall{padding-inline:7px;font-size:1.25rem}
+}
+@media(max-width:364px){
+  .brand h1{font-size:1.1875rem}
+  .brand{gap:4px}
+  #btnInstall{padding-inline:6px}
+}
+@media(max-width:347px){
+  .brand .mark{display:none}
+  .brand h1{font-size:1.125rem}
+}
+@media(forced-colors:active){#themeModes button[aria-pressed=true]{outline:3px solid Highlight;outline-offset:-3px}}
+
+/* Keep the same hierarchy in night mode, with a gold edge on active controls. */
+:root[data-theme=night]{
+  color-scheme:dark;
+  --ink:#fafafa;
+  --paper:#121212;
+  --s1:#121212;
+  --s2:#292929;
+  --line:#464646;
+  --mu:#d0d0d0;
+  --grn:#68e5b2;
+  --amb:#ffdb74;
+  --edge:#858585;
+}
+[data-theme=night] .mark{background:#050505;box-shadow:inset 0 0 0 1px var(--line)}
+[data-theme=night] :is(.head-row,.result-meta){border-color:#656565}
+[data-theme=night] #formatRow,[data-theme=night] .stampRow{background:var(--s2)}
+[data-theme=night] :is(.search-box,#savedSearch,.sel,.modal select,.modal input,.modal textarea,#draft,#noteField,.noteRow,#kindRow .chip.hot){
+  background-color:#1d1d1d;color:var(--ink);border-color:var(--edge)
+}
+[data-theme=night] :is(input,textarea,#noteField,.search-box)::placeholder{color:#bdbdbd}
+[data-theme=night] :is(#tabs button.on,#tabs #savedTab.on,#formatRow button[aria-pressed=true],#kindRow .chip.on,#kindRow .chip.hot.on,.btn-icon.on,.modal .aiChoices input:checked+span){
+  background:#050505;color:white;border-color:transparent;box-shadow:inset 0 0 0 2px var(--gold)
+}
+[data-theme=night] :is(#btnInstall,.more-btn,.saveVideo,.saveVideo[aria-pressed=true],#inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,.m-btn.primary,.m-btn.yt){
+  color:white;background:#070707;border-color:var(--edge);box-shadow:inset 0 -3px var(--gold)
+}
+[data-theme=night] .saveVideo[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+[data-theme=night] #modalBody [data-act=writer]{border-bottom-color:var(--gold);box-shadow:none}
+[data-theme=night] .metric.hot{color:var(--gold);box-shadow:none}
+[data-theme=night] #toast{background:#f6f6f6;color:#121212}
+[data-theme=night] #noteForm button:disabled{color:#bdbdbd;background:var(--s2);box-shadow:none}
+[data-theme=night] :is(.modal,.drawer){border-color:#565656}
+[data-theme=night] .modal-bg{background:rgba(0,0,0,.78)}
+[data-theme=night] #themeModes button:focus-visible{outline-color:currentColor}
 </style>
 </head>
 <body>
@@ -674,7 +785,15 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
       </div>
       <div class="head-btns">
         <div id="metaPill" class="meta-pill">불러오는 중…</div>
-        <button id="btnInstall" class="install-mini" type="button">📲 설치</button>
+        <div id="themeModes" role="group" aria-label="화면 모드">
+          <button type="button" data-mode="day" aria-label="데이 모드" title="데이 모드" aria-pressed="true">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.5 4.5l1.8 1.8m11.4 11.4 1.8 1.8m0-15-1.8 1.8M6.3 17.7l-1.8 1.8"/></svg>
+          </button>
+          <button type="button" data-mode="night" aria-label="나이트 모드" title="나이트 모드" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21.4 13.9A9.7 9.7 0 0 1 10.1 2.6a9.55 9.55 0 1 0 11.3 11.3Z"/></svg>
+          </button>
+        </div>
+        <button id="btnInstall" class="install-mini" type="button">설치</button>
       </div>
     </div>
     <nav class="tabs" id="tabs">
