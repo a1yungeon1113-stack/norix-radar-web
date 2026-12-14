@@ -485,6 +485,131 @@
     .artTop .metric{font-size:1.25rem}
   }
 
+/* Shared minimum for mobile controls. Reflow narrow rows instead of shrinking the text. */
+:root{
+  --button-text:1.125rem;
+  --button-surface:#202a3b;
+  --button-stroke:#7586a1;
+  --muted-text:#dce5f3;
+  --mu:var(--muted-text);
+  --tx:#fff;
+  --amb:#ffca68;
+  --video-meta:1rem;
+  --video-name:1.0625rem;
+}
+body{letter-spacing:normal}
+.sticky-top{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+button,.m-btn,.sel,.aiChoices span{letter-spacing:normal}
+.brand h1{font-size:1.3125rem;color:white}
+#tabs{
+  grid-template-columns:minmax(max-content,1.55fr) repeat(3,minmax(max-content,1fr)) minmax(max-content,1.86fr);
+  column-gap:2px
+}
+#tabs button{
+  font-size:var(--button-text);font-weight:800;line-height:1.35;
+  color:#f3f7ff;min-height:50px;padding:9px 1px;border-bottom-width:3px
+}
+#tabs button.on{color:#fff;background:#3a2029;border-bottom-color:#ff8488;border-radius:9px 9px 0 0}
+#tabs #savedTab.on{color:#ffdc8c;background:#362917;border-bottom-color:var(--amb)}
+#formatRow button{
+  font-size:1.25rem;font-weight:800;min-height:50px;line-height:1.25;column-gap:8px;
+  color:#fff;background:var(--button-surface);border-color:var(--button-stroke)
+}
+#formatRow .formatCount{font-size:1.125rem;font-weight:750;color:#e4edff}
+#formatRow [aria-pressed=true]{background:#47212b;border-color:#ff9099;color:#fff4f5}
+#formatRow [data-format="롱폼"][aria-pressed=true]{background:#173962;border-color:#94c6ff}
+#formatRow [data-format="CC"][aria-pressed=true]{background:#0d3c30;border-color:#72e7b7}
+#formatRow [aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--format-color)}
+#formatRow [aria-pressed=true] .formatName::before{color:var(--format-color)}
+#formatRow [aria-pressed=true] .formatCount{color:white}
+.install-mini,.btn-icon,.foot .btn-icon,.more-btn,.saveVideo,.artClose,.writerClose,.m-btn.ghost,.aiChoices span,.quick-row .chip{
+  font-size:var(--button-text);line-height:1.3;font-weight:800;
+  color:white;background:var(--button-surface);border:1px solid var(--button-stroke);min-height:48px
+}
+#inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,#noteClear,#toast button{font-size:var(--button-text);font-weight:800}
+#savedSearch,.search-box,.sel,.modal select,.modal input,.modal textarea,#draft{
+  font-size:1.125rem;color:white
+}
+#toast{font-size:1.0625rem;color:#0b1323}
+#modalBg.open ~ #toast{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}
+.search-box,.sel,.modal textarea,.modal input:not([type=radio]),.modal select{border-color:var(--button-stroke)}
+.search-box:focus{border-color:#ff9198;outline:2px solid #ff9198;outline-offset:-2px}
+input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::placeholder{color:#c6d2e6;opacity:1}
+.sel{font-weight:700;min-height:48px}
+#kindRow .chip{padding:6px 7px;min-width:0;flex:1 1 auto;text-align:center}
+#kindRow[data-channels] .chip{flex:none;padding-inline:18px}
+#kindRow .chip.hot{color:#ffc3c6;border-color:#ce757e;background:#341e28}
+#kindRow .chip.on{background:#f8fbff;border-color:white;color:#101521}
+#kindRow .chip.hot.on,.btn-icon.on,.m-btn.primary,.m-btn.yt{
+  color:#210409;background:#ff8589;border-color:#ff999e
+}
+#snapshot,.result-meta,.foot,.foot b,.mHead .m-sub,.proportional .vchan,
+.shortDate,.shortStats,.dateLabel,.vNumbers,.stampRow,.memoWhen,.dateUnknown,#savedNote,
+#copyStatus,#writerHelp,#fileNote,.help,.noteTitle,.noteMeta{color:var(--muted-text)}
+#snapshot,.result-meta,.shortStats,.stampRow,.memoWhen,.shortDate,.dateLabel,.proportional .vchan,.vNumbers{font-weight:600}
+#copyStatus[data-copied]{color:var(--grn)}
+.result-meta,.result-meta strong,.mHead~.m-grid dd{font-size:1.125rem}
+.tstat dt,.tstat dd em,.gcnt span,.cbest span,.mHead~.m-grid dt,.guide dt,.guide dd{font-size:1rem}
+.tstat dd em,.gcnt span{color:#ffa3a7}
+.gname,.cname{font-size:1.1875rem;overflow-wrap:anywhere}
+.vcard:active{transform:none}
+.proportional .vtitle,.mHead .m-title{color:#fff;letter-spacing:-.015em;font-weight:800}
+.vertical .kindName{color:#ffadb0}
+.saveVideo{padding:6px 9px;min-height:46px;gap:4px}
+.saveVideo[aria-pressed=true]{border-color:#ecb95a;background:#362814;color:#ffda89}
+.artClose{padding-inline:9px;flex-shrink:0}
+.artTop .saveVideo{flex-shrink:0}
+.noteRow{color:#ffda89;font-size:var(--button-text);font-weight:800}
+.notePreview{color:white;font-size:1.125rem;font-weight:600}
+#noteClear{color:#fff}
+#noteForm button:disabled{opacity:1;color:#bdc9da}
+#noteForm .m-btn:disabled{background:#323d50;border:1px dashed #8a96aa}
+#modalBody .m-btn,#noteForm .m-btn,.aiChoices span{font-size:var(--button-text);font-weight:800;line-height:1.3;min-height:50px}
+#modalBody .m-btn{padding:11px 6px}
+#modalBody [data-act=writer]{font-size:1.25rem}
+.modal .aiChoices input:checked+span{color:#fff;background:#522531;border-color:#ffabb1;box-shadow:inset 0 0 0 1px #ffabb1}
+.aiChoices input:checked+span:before{color:#ffbbc1}
+.writerClose{font-size:1.625rem;min-width:48px}
+.aiField legend,.fields label,.draftLabel{font-size:1.0625rem;color:white;font-weight:750}
+.foot>div:last-child{flex-wrap:wrap}
+.foot .btn-icon{justify-content:center;padding:8px 10px}
+#todayStrip .tstat:last-child dd{font-size:1.0625rem!important;font-variant-numeric:tabular-nums}
+@media(max-width:660px){
+  .filter-row{grid-template-columns:minmax(0,1fr)}
+  #todayStrip{flex-wrap:wrap;overflow-x:visible;margin-bottom:0}
+  #filterDrawer .tstat{min-width:0;flex:1 1 calc(50% - 4px);padding:6px 8px}
+}
+@media(max-width:415px){
+  #formatRow.hasCC button{flex-direction:column}
+}
+@media(max-width:374px){
+  :root{--button-text:1.0625rem}
+  .brand h1{font-size:1.1875rem}
+  #tabs{column-gap:1px}
+  #kindRow .chip{padding-inline:3px}
+  #formatRow button{column-gap:5px}
+  .vertical .saveVideo{padding-inline:6px;gap:3px}
+  .artTop .typeLine{row-gap:4px}
+  .aiChoices{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .aiChoices label,.aiChoices label:nth-last-child(-n+2){grid-column:auto}
+  .aiChoices label:last-child{grid-column:1/-1}
+  .writerActions{flex-wrap:wrap}
+  #modalBody .writerActions .m-btn{flex:1 1 9rem}
+  .foot .btn-icon{padding-inline:6px}
+}
+@media(max-width:354px){
+  #savedTab svg,.vcard.vertical .saveVideo svg{display:none}
+  #tabs{grid-template-columns:minmax(max-content,1.6fr) repeat(3,minmax(max-content,1fr)) minmax(max-content,1.6fr)}
+  .vcard.vertical .kindName::before{display:none}
+  #kindRow{gap:4px}
+  .vcard.vertical .kindName{font-size:1rem}
+  .artTop .saveVideo{padding-inline:5px}
+  .foot>div:last-child{flex-direction:column}
+  .fields{grid-template-columns:minmax(0,1fr)}
+  #modalBody .m-actions{flex-wrap:wrap}
+  #modalBody .m-btn{flex-basis:8.5rem}
+}
+
 </style>
 </head>
 <body>
