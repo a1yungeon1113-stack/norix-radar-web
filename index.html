@@ -487,7 +487,9 @@
 
 /* Shared minimum for mobile controls. Reflow narrow rows instead of shrinking the text. */
 :root{
-  --red:#ff0000;
+  --accent:#1d55c3;
+  --accent-line:#85b5ff;
+  --red:var(--accent);
   --nav-text:1.375rem;
   --button-text:1.125rem;
   --button-surface:#202a3b;
@@ -503,7 +505,8 @@ body{letter-spacing:normal}
 .sticky-top{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}
 button,.m-btn,.sel,.aiChoices span{letter-spacing:normal}
 .brand h1{font-size:1.375rem;color:white}
-.mark i{background:conic-gradient(from 0deg,var(--red) 0deg,transparent 90deg,transparent 360deg)}
+.mark i{background:conic-gradient(from 0deg,var(--accent-line) 0deg,transparent 90deg,transparent 360deg)}
+.mark b,.progress i{background:var(--accent-line)}
 .head-row{padding-bottom:7px}
 /* Reserve the install button's space while the browser checks installability. */
 @media(display-mode:browser){.head-row{min-height:63px}}
@@ -519,17 +522,17 @@ button,.m-btn,.sel,.aiChoices span{letter-spacing:normal}
   background:#1b2331;border:1px solid #59677c;border-radius:11px;
   white-space:normal;word-break:keep-all;overflow-wrap:normal;transition:none
 }
-#tabs button.on{color:#000;background:var(--red);border-color:var(--red)}
-#tabs #savedTab.on{color:#ffdc8c;background:#362917;border-color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}
+#tabs button.on{color:#fff;background:var(--accent);border-color:var(--accent-line)}
+#tabs #savedTab.on{color:#fff;background:#362917;border-color:var(--amb);box-shadow:inset 0 0 0 1px var(--amb)}
 #tabs button:focus-visible,#kindRow button:focus-visible{outline-color:white}
 #formatRow{padding:7px 0 8px}
 #formatRow button{
   font-size:1.5rem;font-weight:850;min-height:62px;line-height:1.2;column-gap:9px;
   color:#fff;background:var(--button-surface);border-color:var(--button-stroke)
 }
-#formatRow .formatCount{font-size:1.25rem;font-weight:800;color:#e4edff}
-#formatRow [data-format="쇼츠"]{--format-color:var(--red)}
-#formatRow [data-format="쇼츠"][aria-pressed=true]{background:var(--red);border-color:var(--red);color:#000}
+#formatRow button .formatCount{font-size:1.25rem;font-weight:800;color:#fff}
+#formatRow [data-format="쇼츠"]{--format-color:var(--accent-line)}
+#formatRow [data-format="쇼츠"][aria-pressed=true]{background:var(--accent);border-color:var(--accent-line);color:#fff}
 #formatRow [data-format="쇼츠"][aria-pressed=true] .formatCount,
 #formatRow [data-format="쇼츠"][aria-pressed=true] .formatName:before{color:inherit}
 #formatRow [data-format="롱폼"][aria-pressed=true]{background:#173962;border-color:#94c6ff}
@@ -542,23 +545,24 @@ button,.m-btn,.sel,.aiChoices span{letter-spacing:normal}
   font-size:var(--button-text);line-height:1.3;font-weight:800;
   color:white;background:var(--button-surface);border:1px solid var(--button-stroke);min-height:48px
 }
-#inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,#noteClear,#toast button{font-size:var(--button-text);font-weight:800}
+#inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,#noteClear,#toast button{font-size:var(--button-text);font-weight:800;color:#fff}
+#toast button{background:var(--accent)}
 #savedSearch,.search-box,.sel,.modal select,.modal input,.modal textarea,#draft{
   font-size:1.125rem;color:white
 }
 #toast{font-size:1.0625rem;color:#0b1323}
 #modalBg.open ~ #toast{bottom:auto;top:calc(8px + env(safe-area-inset-top,0px))}
 .search-box,.sel,.modal textarea,.modal input:not([type=radio]),.modal select{border-color:var(--button-stroke)}
-.search-box:focus{border-color:var(--red);outline:2px solid var(--red);outline-offset:-2px}
+.search-box:focus{border-color:var(--accent-line);outline:2px solid var(--accent-line);outline-offset:-2px}
 input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::placeholder{color:#c6d2e6;opacity:1}
 .sel{font-weight:700;min-height:48px}
 #kindRow .chip,#btnFilterToggle{font-size:1.25rem;min-height:54px}
 #kindRow .chip{padding:6px 5px;min-width:0;flex:1 1 auto;text-align:center}
 #kindRow[data-channels] .chip{flex:none;padding-inline:18px}
-#kindRow .chip.hot{color:#fff;border:2px solid var(--red);background:#141923}
-#kindRow .chip.on{background:#f8fbff;border-color:white;color:#101521}
+#kindRow .chip.hot{color:#fff;border:2px solid var(--accent-line);background:#141923}
+#kindRow .chip.on,
 #kindRow .chip.hot.on,.btn-icon.on,.m-btn.primary,.m-btn.yt{
-  color:#000;background:var(--red);border-color:var(--red)
+  color:#fff;background:var(--accent);border-color:var(--accent-line)
 }
 #snapshot,.result-meta,.foot,.foot b,.mHead .m-sub,.proportional .vchan,
 .shortDate,.shortStats,.dateLabel,.vNumbers,.stampRow,.memoWhen,.dateUnknown,#savedNote,
@@ -572,20 +576,21 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
 .vcard:active{transform:none}
 .proportional .vtitle,.mHead .m-title{color:#fff;letter-spacing:-.015em;font-weight:800}
 .vertical .kindName:not(.overseas){color:#fff}
-.vertical .kindName:not(.overseas)::before{border-color:var(--red);background:var(--red)}
+.vertical .kindName:not(.overseas)::before{border-color:var(--accent-line);background:var(--accent)}
 .saveVideo{padding:6px 9px;min-height:46px;gap:4px}
-.saveVideo[aria-pressed=true]{border-color:#ecb95a;background:#362814;color:#ffda89}
+.saveVideo[aria-pressed=true]{border-color:#ecb95a;background:#362814;color:#fff}
 .artClose{padding-inline:9px;flex-shrink:0}
 .artTop .saveVideo{flex-shrink:0}
-.noteRow{color:#ffda89;font-size:var(--button-text);font-weight:800}
+.noteRow{color:#fff;font-size:var(--button-text);font-weight:800}
+.noteRow svg{color:var(--amb)}
 .notePreview{color:white;font-size:1.125rem;font-weight:600}
 #noteClear{color:#fff}
-#noteForm button:disabled{opacity:1;color:#bdc9da}
+#noteForm button:disabled{opacity:1;color:#fff}
 #noteForm .m-btn:disabled{background:#323d50;border:1px dashed #8a96aa}
 #modalBody .m-btn,#noteForm .m-btn,.aiChoices span{font-size:var(--button-text);font-weight:800;line-height:1.3;min-height:50px}
 #modalBody .m-btn{padding:11px 6px}
 #modalBody [data-act=writer]{font-size:1.25rem}
-.modal .aiChoices input:checked+span{color:#000;background:var(--red);border-color:var(--red);box-shadow:none}
+.modal .aiChoices input:checked+span{color:#fff;background:var(--accent);border-color:var(--accent-line);box-shadow:inset 0 0 0 1px var(--accent-line)}
 .aiChoices input:checked+span:before{color:inherit}
 .writerClose{font-size:1.625rem;min-width:48px}
 .aiField legend,.fields label,.draftLabel{font-size:1.0625rem;color:white;font-weight:750}
