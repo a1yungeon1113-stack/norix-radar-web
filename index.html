@@ -1020,6 +1020,25 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
 @media(min-width:760px){#genreGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-contrast:more){#genreBrowser{--rim:var(--ink)}}
 
+/* A separate hit target keeps the rest of each picture available for browsing. */
+#genreGrid{overflow-anchor:none}
+#genreGrid>li{position:relative}
+.genrePin{
+  position:absolute;inset:1px 1px auto auto;display:grid;place-items:center;
+  width:46px;height:46px;padding:0;border:none;background:transparent;color:#121212;
+  font-size:1.25rem;cursor:pointer;border-radius:50%;touch-action:manipulation;
+  scroll-margin-top:calc(144px + env(safe-area-inset-top,0px));scroll-margin-bottom:20px
+}
+.genrePin svg{
+  box-sizing:content-box;width:22px;height:22px;padding:6px;border-radius:50%;
+  color:#171717;background:#fff;border:1px solid #0003;pointer-events:none
+}
+.genrePin[aria-pressed=false] g{transform-origin:center;transform:rotate(35deg)}
+.genrePin[aria-pressed=true] svg{background:var(--gold);border-color:#181818}
+.genrePin[aria-pressed=true] .pinHead{fill:currentColor}
+.genrePin:focus-visible{outline:3px solid #121212;outline-offset:-5px;box-shadow:inset 0 0 0 4px white}
+@media(forced-colors:active){.genrePin svg{stroke:ButtonText}.genrePin[aria-pressed=true] svg{outline:2px solid Highlight}}
+
 </style>
 </head>
 <body>
@@ -1908,6 +1927,90 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     more.textContent = "더 보기 (" + show.toLocaleString() + " / " + total.toLocaleString() + ")";
     $("#contentArea")._list = list;
   }
+  // The visible order doubles as the keyboard and screen-reader order.
+  const genrePins=(()=>{
+    const key="norix-radar.pinned-genres.v1";
+    let current=[],temporary=false;
+    function read(names) {
+      if(!temporary) {
+        let raw;
+        try { raw=localStorage.getItem(key); }
+        catch { temporary=true; }
+        if(!temporary){
+          try { current=JSON.parse(raw||"[]"); }
+          catch { current=[]; }
+        }
+      }
+      const allowed=new Set(names);
+      allowed.delete("전체");
+      current=Array.isArray(current)?[...new Set(current.filter(name=>allowed.has(name)))]:[];
+      return current;
+    }
+    function set(names,name,on) {
+      const rest=read(names).filter(n=>n!==name);
+      current=on?[name,...rest]:rest;
+      if(!temporary){
+        try {localStorage.setItem(key,JSON.stringify(current));}
+        catch {temporary=true;}
+      }
+      return !temporary;
+    }
+    return {key,read,set};
+  })();
+
+  const pinIcon='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g><path class="pinHead" d="M7 3h10l-1.7 3.1.6 5.1 2.8 2.6V15H5.3v-1.2l2.8-2.6.6-5.1Z"/><path d="M12 15v6.5"/></g></svg>';
+  const genrePinViews=new WeakMap();
+  function mountGenrePins(grid){
+    const entries=new Map();
+    for(const item of grid.children){
+      const tile=item.querySelector(".genreTile");
+      const name=tile.dataset.g;
+      entries.set(name,item);
+      if(name==="전체")continue;
+      const pin=document.createElement("button");
+      pin.type="button";
+      pin.className="genrePin";
+      pin.dataset.pin=name;
+      pin.setAttribute("aria-label",name+" 상단 고정");
+      pin.innerHTML=pinIcon;
+      item.append(pin);
+    }
+    const names=[...entries.keys()];
+    function sync(){
+      const pinned=genrePins.read(names);
+      const order=[...pinned,...names.filter(name=>!pinned.includes(name))];
+      const focus=grid.contains(document.activeElement)?document.activeElement:null;
+      for(const [i,name] of order.entries()){
+        const item=entries.get(name),pin=item.querySelector(".genrePin");
+        if(pin){
+          const on=pinned.includes(name);
+          pin.setAttribute("aria-pressed",String(on));
+          pin.title=on?"고정 해제":"맨 위에 고정";
+        }
+        if(grid.children[i]!==item)grid.insertBefore(item,grid.children[i]);
+      }
+      if(focus&&document.activeElement!==focus)focus.focus({preventScroll:true});
+    }
+    genrePinViews.set(grid,sync);
+    sync();
+    grid.addEventListener("click",event=>{
+      const pin=event.target.closest("button.genrePin");
+      if(!pin)return;
+      event.stopPropagation();
+      const name=pin.dataset.pin, on=pin.getAttribute("aria-pressed")!=="true";
+      const saved=genrePins.set(names,name,on);
+      sync();
+      if(event.detail===0)pin.scrollIntoView({block:"nearest",behavior:"instant"});
+      const title=genreCovers.get(name)?.title||name;
+      const notice=title+(on?" · 맨 위에 고정했어요":" · 고정을 해제했어요");
+      if(!$("#toast").matches(".undo.show")){
+        toast(saved?notice:notice+". 이 창에서만 유지돼요.");
+      }
+    });
+  }
+  window.addEventListener("storage",event=>{
+    if(event.key===genrePins.key||event.key===null)genrePinViews.get($("#genreGrid"))?.();
+  });
   // Coordinates belong to the artwork, not to the order returned by the feed.
   const genreCovers = new Map([
     ["연예·예능·아이돌", "연예·예능"],
@@ -1983,6 +2086,7 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       <p id="genreTip">평균·최고는 조회수예요. 10배+는 구독자 10만 미만 채널에서 구독자 수의 10배 이상 조회된 영상 수예요.</p>
       <ul id="genreGrid">${main.map(genreCard).join("")}</ul>
     </section>`;
+    mountGenrePins($("#genreGrid"));
     $("#genreStats").addEventListener("click",e=>{
       showGenreStats=!showGenreStats;
       $("#genreBrowser").dataset.stats=String(showGenreStats);
