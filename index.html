@@ -1047,6 +1047,37 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
 @media(min-width:580px){#genreGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:760px){#genreGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(prefers-contrast:more){#genreBrowser{--rim:var(--ink)}}
+#openLatest,#latestTools button,.latestEmpty button{
+  border:0;border-radius:13px;cursor:pointer;font-size:clamp(1.25rem,5.9vw,1.5rem);
+  font-weight:800;line-height:1.25;touch-action:manipulation;min-height:54px
+}
+#openLatest,.latestEmpty button{
+  display:flex;justify-content:center;align-items:center;gap:10px;
+  background:var(--ink);color:var(--paper);padding:10px 12px
+}
+#openLatest{width:100%;margin:0 0 12px;min-height:58px}
+#openLatest:focus-visible,#latestTools button:focus-visible,.latestEmpty button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#latestTools:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 0}
+#latestTools button{background:var(--s2);color:var(--ink);padding:6px 12px}
+#latestBack{display:flex;align-items:center;gap:6px}
+#latestRange:not([hidden]){display:flex;background:var(--s2);border-radius:14px;padding:3px;gap:2px}
+#latestRange button{min-height:48px;min-width:3.5em;border-radius:11px}
+#latestRange button[aria-pressed=true]{color:#121212;background:var(--gold)}
+#latestTools:not([hidden])+#resultMeta{flex-wrap:wrap;justify-content:space-between;font-variant-numeric:tabular-nums}
+#latestTools:not([hidden])~#contentArea .empty{
+  padding:clamp(38px,9svh,82px) 0 28px;min-height:calc(100svh - 260px);
+  text-wrap:balance;word-break:keep-all
+}
+#latestTools:not([hidden])~#contentArea .empty b{font-size:clamp(1.375rem,6vw,1.625rem);line-height:1.4;margin-bottom:14px}
+.latestEmpty p{font-size:1.25rem;line-height:1.5;color:var(--mu)}
+.latestEmpty button{margin:18px auto 0;padding-inline:22px}
+@media(max-width:359px){
+  .latestPosted{display:none}
+  #latestTools button{padding-inline:7px}
+  #latestRange button{min-width:3.2em}
+  #latestBack{gap:2px}
+}
+@media(forced-colors:active){#latestRange button[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}}
 
 /* A separate hit target keeps the rest of each picture available for browsing. */
 #genreGrid{overflow-anchor:none}
@@ -1162,6 +1193,13 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
     <h2 id="savedHeading">담은 영상 <span id="savedTotal"></span></h2>
     <p id="savedNote"></p>
     <input id="savedSearch" type="search" class="search-box" aria-label="담은 영상 검색" placeholder="제목·채널·메모 검색" autocomplete="off" enterkeyhint="search">
+  </section>
+<section id="latestTools" hidden aria-label="즐겨찾기 최신 영상">
+    <button type="button" id="latestBack"><svg aria-hidden="true" width="20" height="22" viewBox="0 0 20 22" fill="none"><path d="m14 3-8 8 8 8" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>즐겨찾기</button>
+    <div id="latestRange" role="group" aria-label="수집일 기준 게시 기간">
+      <button type="button" data-days="7" aria-pressed="true" aria-controls="contentArea">7일</button>
+      <button type="button" data-days="30" aria-pressed="false" aria-controls="contentArea">30일</button>
+    </div>
   </section>
   <div id="resultMeta" role="status" class="result-meta"></div>
   <div id="contentArea"></div>
@@ -1556,7 +1594,8 @@ function portrait(v){
     </div>`;
   }
   function cardFace(v,i){
-    const note=[v.c,v.g!=="미분류"?v.g:"",v.f!=="모름"?v.f:""].filter(Boolean).map(esc).join(" · ");
+    const byline=S.latest?[genreCovers.get(v.g)?.title||v.g,v.c]:[v.c,v.g!=="미분류"?v.g:""];
+    const note=[...byline,v.f!=="모름"?v.f:""].filter(Boolean).map(esc).join(" · ");
     if(portrait(v))return shortCard(v,i,note);
     return `<div class="vcard proportional horizontal" data-i="${i}">
       ${cardOpener(v)}
@@ -1582,19 +1621,19 @@ function portrait(v){
 
 const formatButtons = Array.from(document.querySelectorAll("#formatRow button"));
   function formatLabel(kind){
-    return S.tab!=="saved" && kind==="쇼츠" && S.region ? (S.region==="해외쇼츠"?"해외 쇼츠":"국내 쇼츠") : kind;
+    return !S.latest && S.tab!=="saved" && kind==="쇼츠" && S.region ? (S.region==="해외쇼츠"?"해외 쇼츠":"국내 쇼츠") : kind;
   }
   function paintFormats(groups,savedCC=false){
-    const videos=S.tab==="today"||S.tab==="all"||S.tab==="saved";
-    const hasCC=S.tab==="saved"?savedCC:S.tab==="all"||S.today.some(v=>v.k==="CC");
+    const videos=S.latest?!!groups:S.tab==="today"||S.tab==="all"||S.tab==="saved";
+    const hasCC=S.latest?!!groups?.CC.length:S.tab==="saved"?savedCC:S.tab==="all"||S.today.some(v=>v.k==="CC");
     if(S.tab==="today"&&!hasCC&&S.k==="CC")S.k=lastKind;
     $("#formatRow").hidden=!videos;
     $("#formatRow").classList.toggle("hasCC",hasCC);
-    $("#shortRegion").hidden=!videos||S.k!=="쇼츠";
+    $("#shortRegion").hidden=S.latest||!videos||S.k!=="쇼츠";
     for(const button of formatButtons){
       const kind=button.dataset.format;
       button.hidden=kind==="CC"&&!hasCC;
-      button.setAttribute("aria-pressed",String(kind===S.k));
+      button.setAttribute("aria-pressed",String(kind===(S.latest?S.feedKind:S.k)));
       const badge=button.querySelector(".formatCount");
       const count=groups?exact(groups[kind].length):"";
       if(badge.textContent!==count)badge.textContent=count;
@@ -1604,7 +1643,7 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
     const groups={"쇼츠":[],"롱폼":[],"CC":[]};
     for(const v of rows){
       if(portrait(v)){
-        if(S.tab==="saved"||!S.region||S.region===v.k)groups["쇼츠"].push(v);
+        if(S.latest||S.tab==="saved"||!S.region||S.region===v.k)groups["쇼츠"].push(v);
       }else if(v.k==="롱폼"||v.k==="CC"){
         groups[v.k].push(v);
       }
@@ -1613,8 +1652,11 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
   }
   function chooseFormat(kind){
     if(!formatButtons.some(b=>!b.hidden&&b.dataset.format===kind))return;
-    S.k=kind;
-    rememberFormat(kind);
+    if(S.latest)S.feedKind=kind;
+    else{
+      S.k=kind;
+      rememberFormat(kind);
+    }
     S.page=1;
     if(S.tab==="today"&&(location.hash==="#shorts"||location.hash==="#long")){
       try{history.replaceState(history.state,"",kind==="롱폼"?"#long":"#shorts")}catch{}
@@ -1624,7 +1666,8 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
   }
   function emptyFormat(groups){
     const other=formatButtons.find(b=>!b.hidden&&groups[b.dataset.format].length);
-    const header=`<b>조건에 맞는 ${formatLabel(S.k)} 영상이 없어요</b>`;
+    const header=S.latest?`<b>이 기간에는 ${formatLabel(S.feedKind)} 영상이 없어요</b>`:
+      `<b>조건에 맞는 ${formatLabel(S.k)} 영상이 없어요</b>`;
     const next=other?`<button class="btn-icon" data-switch="${other.dataset.format}" type="button">${formatLabel(other.dataset.format)} ${exact(groups[other.dataset.format].length)}편 보기</button>`:
       '필터를 풀거나 다른 말로 검색해 보세요.';
     return `<div class="empty">${header}${next}</div>`;
@@ -1649,7 +1692,7 @@ const formatButtons = Array.from(document.querySelectorAll("#formatRow button"))
     const key=location.hash.slice(1);
     if(readFormatLink()){
       goTab("today",false);
-    }else if(["all","channels","genres","favorites","saved","today",""].includes(key)){
+    }else if(["all","channels","genres","favorites","favorites-latest","saved","today",""].includes(key)){
       goTab(key||"today",false);
     }
   });
@@ -1800,12 +1843,19 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
   $("#savedSearch").addEventListener("input",()=>{S.page=1;render()});
   const radarTitle=document.title;
   function selectPage(route){
+    S.latest=route==="favorites-latest";
+    if(S.latest){
+      S.feedKind=S.k;
+      S.feedAuto=true;
+      route="favorites";
+    }
     if(route==="genres"||route==="favorites")S.genrePage=route;
     S.tab=route==="favorites"?"genres":route;
-    document.title=route==="favorites"?"즐겨찾기 · 노릭스 레이더":radarTitle;
+    document.title=S.latest?"즐겨찾기 최신 영상 · 노릭스 레이더":
+      route==="favorites"?"즐겨찾기 · 노릭스 레이더":radarTitle;
   }
   function goTab(tab,updateURL=true){
-    if(!["today","all","genres","favorites","channels","saved"].includes(tab))return;
+    if(!["today","all","genres","favorites","favorites-latest","channels","saved"].includes(tab))return;
     if($("#modalBg").classList.contains("open"))closeModal();
     if(tab==="saved"){
       refreshLibrary();refreshNotes();refreshDates();markTab();
@@ -1818,7 +1868,8 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       const path="#"+tab;
       if(location.hash!==path){
         try{
-          if(tab==="saved"||S.tab==="saved"||tab==="favorites"||location.hash==="#favorites")
+          if(tab==="saved"||S.tab==="saved"||tab==="favorites"||location.hash==="#favorites"||
+             tab==="favorites-latest"||S.latest)
             history.pushState(null,"",path);
           else if(location.hash||tab==="genres")history.replaceState(null,"",path);
         }catch{}
@@ -1912,8 +1963,9 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
   function render() {
     const controls = $("#secControls");
     $("#savedTools").hidden=S.tab!=="saved";
+    $("#latestTools").hidden=!S.latest||!S.meta;
     $("#snapshot").hidden=S.tab==="saved";
-    if(!S.meta||S.tab==="genres"||S.tab==="channels"||(!S.vidsReady&&S.tab==="all"))paintFormats(null);
+    if(!S.meta||(S.tab==="genres"&&!S.latest)||S.tab==="channels"||(!S.vidsReady&&S.tab==="all"))paintFormats(null);
     document.querySelectorAll("#tabs button,#kindRow button").forEach(btn=>btn.setAttribute("aria-pressed",String(btn.classList.contains("on"))));
     if(!S.meta){
       $("#resultMeta").textContent=S.error?"자료 연결 실패":"목록을 불러오고 있어요…";
@@ -2221,7 +2273,12 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     }
   }
   window.addEventListener("storage",event=>{
-    if(event.key===genrePins.key||event.key===null)genrePinViews.get($("#genreGrid"))?.();
+    if(event.key!==genrePins.key&&event.key!==null)return;
+    if(S.latest){
+      S.page=1;
+      S.feedAuto=true;
+      render();
+    }else genrePinViews.get($("#genreGrid"))?.();
   });
   // Coordinates belong to the artwork, not to the order returned by the feed.
   const genreCovers = new Map([
@@ -2288,11 +2345,13 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     $("#genreFavorites").setAttribute("aria-label","즐겨찾기 "+count+"개");
     $("#genreFavoriteCount").textContent=count;
     $("#genreEmpty").hidden=!empty;
+    $("#openLatest").hidden=!favorites||empty;
     $("#genreStats").hidden=empty;
     $("#genreTip").hidden=empty;
     $("#genreGrid").hidden=empty;
   }
   function renderGenres() {
+    if(S.latest)return renderLatest();
     const content=$("#contentArea"),grid=content.querySelector("#genreGrid");
     if(grid){
       if($("#genreBrowser").dataset.favorites!==String(S.genrePage==="favorites"))genrePinViews.get(grid)?.();
@@ -2315,6 +2374,10 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
         </div>
         <button type="button" id="genreStats" aria-expanded="${showGenreStats}" aria-controls="genreGrid genreTip">${showGenreStats?"통계 접기":"통계 보기"}</button>
       </div>
+      <button type="button" id="openLatest" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="26" height="26"><circle cx="12" cy="12" r="12" fill="var(--gold)"/><path d="M9 6.5v11L18 12Z" fill="#121212"/></svg>
+        최신 영상 모아보기
+      </button>
       <p id="genreTip">평균·최고는 조회수예요. 10배+는 구독자 10만 미만 채널에서 구독자 수의 10배 이상 조회된 영상 수예요.</p>
       <ul id="genreGrid">${main.map(genreCard).join("")}</ul>
       <div id="genreEmpty" hidden>
@@ -2326,6 +2389,10 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
     </section>`;
     mountGenrePins($("#genreGrid"));
     $("#genreFavorites").addEventListener("click",()=>goTab("favorites"));
+    $("#openLatest").addEventListener("click",()=>{
+      goTab("favorites-latest");
+      $("#latestBack").focus({preventScroll:true});
+    });
     $("#genreAll").addEventListener("click",()=>goTab("genres"));
     $("#pickGenres").addEventListener("click",()=>{
       goTab("genres");
@@ -2338,6 +2405,89 @@ const bookmarkIcon='<svg viewBox="0 0 24 24" width="18" height="20" stroke="curr
       e.currentTarget.textContent=showGenreStats?"통계 접기":"통계 보기";
     });
   }
+  // Use the same collection date as the main list, including on offline launches.
+  let latestDays=7;
+  function latestWindow(rows,names,end,days){
+    const from=new Date(end+"T00:00:00Z");
+    from.setUTCDate(from.getUTCDate()-days+1);
+    const start=from.toISOString().slice(0,10);
+    const included=new Set(names);
+    const recent=rows.filter(v=>included.has(v.g)&&v.d>=start&&v.d<=end&&validDay(v.d));
+    recent.sort((a,b)=>a.d===b.d?b.v-a.v:a.d>b.d?-1:1);
+    return {start,end,recent};
+  }
+  function latestDate(date,year){
+    return date.slice(year?0:5).replaceAll("-",".");
+  }
+  function renderLatest(){
+    const area=$("#contentArea"),meta=$("#resultMeta"),more=$("#btnMore");
+    const names=genrePins.read(S.meta.genres.map(row=>row.g));
+    const range=$("#latestRange");
+    range.hidden=!names.length;
+    area._list=[];
+    more.style.display="none";
+    for(const button of range.querySelectorAll("button")){
+      button.setAttribute("aria-pressed",String(Number(button.dataset.days)===latestDays));
+    }
+    if(!names.length){
+      paintFormats(null);
+      meta.textContent="";
+      area.innerHTML='<div class="empty latestEmpty"><b>아직 고정한 장르가 없어요</b><p>장르 사진 오른쪽 위의 핀을 눌러<br>최신 영상을 모아 보세요.</p><button type="button" id="latestPick">장르 고르기</button></div>';
+      $("#latestPick").addEventListener("click",()=>{
+        goTab("genres");
+        $("#genreAll").focus({preventScroll:true});
+      });
+      return;
+    }
+    if(!S.vidsReady){
+      paintFormats(null);
+      meta.textContent=S.error?"전체 영상 자료를 불러오지 못했어요.":"즐겨찾기 영상을 모으고 있어요…";
+      area.replaceChildren();
+      return;
+    }
+    const {start,end,recent}=latestWindow(S.vids,names,S.meta.todayDate,latestDays);
+    const groups=splitFormats(recent);
+    if((S.feedAuto&&!groups[S.feedKind]?.length)||(S.feedKind==="CC"&&!groups.CC.length)){
+      S.feedKind=["쇼츠","롱폼","CC"].find(k=>groups[k].length)||"쇼츠";
+    }
+    S.feedAuto=false;
+    paintFormats(recent.length?groups:null);
+    const years=start.slice(0,4)!==end.slice(0,4);
+    meta.innerHTML='<span>'+names.length+'개 장르 · 최신순</span><span title="'+start+' ~ '+end+'">'+
+      latestDate(start,years)+'~'+latestDate(end,years)+'<span class="latestPosted"> 게시</span></span>';
+    const list=groups[S.feedKind],total=list.length;
+    if(!recent.length){
+      area.innerHTML='<div class="empty latestEmpty"><b>이 기간에 올라온 영상이 없어요</b>'+
+        (latestDays===7?'<button type="button" id="extendLatest">30일로 넓혀 보기</button>':'<p>즐겨찾기에서 다른 장르를 추가해 보세요.</p>')+'</div>';
+      $("#extendLatest")?.addEventListener("click",()=>{
+        $("#latestRange [data-days='30']").click();
+        $("#latestRange [data-days='30']").focus({preventScroll:true});
+      });
+      return;
+    }
+    if(!total){
+      area.innerHTML=emptyFormat(groups);
+      return;
+    }
+    const show=Math.min(total,S.page*PER);
+    area._list=list;
+    area.innerHTML='<div class="vlist">'+list.slice(0,show).map(cardFace).join("")+'</div>';
+    more.style.display=show<total?"block":"none";
+    more.textContent="더 보기 ("+exact(show)+" / "+exact(total)+")";
+  }
+  $("#latestBack").addEventListener("click",()=>{
+    goTab("favorites");
+    ($("#openLatest").hidden?$("#pickGenres"):$("#openLatest")).focus({preventScroll:true});
+  });
+  $("#latestRange").addEventListener("click",e=>{
+    const button=e.target.closest("button[data-days]");
+    if(!button||!S.latest)return;
+    latestDays=Number(button.dataset.days);
+    S.page=1;
+    S.feedAuto=true;
+    render();
+    window.scrollTo({top:0,behavior:"auto"});
+  });
   function renderChannels() {
     if (!S.chsReady) {
       $("#resultMeta").innerHTML = `<span>${S.error ? "불러오기 실패" : "채널 불러오는 중…"}</span><span></span>`;
@@ -2712,7 +2862,7 @@ $("#btnShareApp").addEventListener("click",async()=>{
   $("#inApp").addEventListener("click",openInstallHelp);
   const h=location.hash.slice(1);
   if(!readFormatLink()) S.k=lastKind;
-  if(["all","channels","genres","favorites","today","saved"].includes(h)) selectPage(h);
+  if(["all","channels","genres","favorites","favorites-latest","today","saved"].includes(h)) selectPage(h);
   document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x.dataset.tab===S.tab));
   boot();
 
