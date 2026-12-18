@@ -555,7 +555,7 @@ button,.m-btn,.sel,.aiChoices span{letter-spacing:normal;font-weight:800;touch-a
 .mark b{width:7px;height:7px;background:var(--gold);top:14px;left:13px}
 .head-row{padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:9px}
 @media(display-mode:browser){.head-row{min-height:66px}}
-#btnInstall{min-height:56px;padding:6px 14px;font-size:1.375rem;font-weight:850;border-radius:14px}
+:is(#btnInstall,#btnSettings){min-height:56px;padding:6px 14px;font-size:1.375rem;font-weight:850;border-radius:14px}
 .meta-pill strong{color:var(--ink)}
 #tabs{grid-template-columns:1.98fr repeat(3,minmax(0,1fr)) 2.32fr;column-gap:3px;margin-inline:-6px}
 #tabs button{
@@ -582,7 +582,7 @@ button,.m-btn,.sel,.aiChoices span{letter-spacing:normal;font-weight:800;touch-a
   font-size:var(--button-text);line-height:1.3;font-weight:800;
   color:var(--ink);background:var(--paper);border:1px solid var(--edge);min-height:50px
 }
-#btnInstall,.more-btn,.saveVideo,#inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,.m-btn.primary,.m-btn.yt{
+:is(#btnInstall,#btnSettings),.more-btn,.saveVideo,#inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,.m-btn.primary,.m-btn.yt{
   color:white;background:var(--ink);border-color:var(--ink)
 }
 #inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,#noteClear,#toast button{font-size:var(--button-text);font-weight:800}
@@ -689,7 +689,7 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
   .vcard.vertical .saveVideo svg{display:none}
   #tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
   #tabs #savedTab{display:block}
-  #btnInstall{font-size:1.25rem;padding-inline:10px}
+  :is(#btnInstall,#btnSettings){font-size:1.25rem;padding-inline:10px}
   .vcard.vertical .kindName::before{display:none}
   .vcard.vertical .kindName{font-size:1rem}
   #kindRow{gap:4px}
@@ -714,24 +714,24 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
 #themeModes button:focus-visible{outline:3px solid currentColor;outline-offset:-4px}
 #themeModes svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #themeModes [aria-pressed=true] svg :is(path,circle){fill:currentColor}
-#btnInstall{min-height:54px;padding-inline:11px;justify-content:center}
+:is(#btnInstall,#btnSettings){min-height:54px;padding-inline:11px;justify-content:center}
 .head-row{gap:6px}
 .head-btns{gap:6px}
 @media(max-width:639px){.meta-pill{display:none}}
 @media(max-width:409px){
   #themeModes button{width:44px}
-  #btnInstall{padding-inline:9px}
+  :is(#btnInstall,#btnSettings){padding-inline:9px}
   .brand{gap:6px}
 }
 @media(max-width:384px){
   .brand h1{font-size:1.25rem}
   .head-btns{gap:4px}
-  #btnInstall{padding-inline:7px;font-size:1.25rem}
+  :is(#btnInstall,#btnSettings){padding-inline:7px;font-size:1.25rem}
 }
 @media(max-width:364px){
   .brand h1{font-size:1.1875rem}
   .brand{gap:4px}
-  #btnInstall{padding-inline:6px}
+  :is(#btnInstall,#btnSettings){padding-inline:6px}
 }
 @media(max-width:347px){
   .brand .mark{display:none}
@@ -762,7 +762,7 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
 [data-theme=night] :is(#tabs button.on,#tabs #savedTab.on,#formatRow button[aria-pressed=true],#kindRow .chip.on,#kindRow .chip.hot.on,.btn-icon.on,.modal .aiChoices input:checked+span){
   background:#050505;color:white;border-color:transparent;box-shadow:inset 0 0 0 2px var(--gold)
 }
-[data-theme=night] :is(#btnInstall,.more-btn,.saveVideo,.saveVideo[aria-pressed=true],#inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,.m-btn.primary,.m-btn.yt){
+[data-theme=night] :is(:is(#btnInstall,#btnSettings),.more-btn,.saveVideo,.saveVideo[aria-pressed=true],#inApp,#retry,.savedEmpty .btn-icon,#useSavedNote,.m-btn.primary,.m-btn.yt){
   color:white;background:#070707;border-color:var(--edge);box-shadow:inset 0 -3px var(--gold)
 }
 [data-theme=night] .saveVideo[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
@@ -784,7 +784,7 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
   --video-multiplier:1.75rem;
 }
 .brand h1{font-size:1.625rem}
-#btnInstall{font-size:var(--button-text);padding-inline:9px}
+:is(#btnInstall,#btnSettings){font-size:var(--button-text);padding-inline:9px}
 .head-row{margin-inline:-6px;column-gap:5px}
 .head-btns{gap:4px}
 .meta-pill{font-size:1.125rem}
@@ -832,7 +832,7 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
 }
 @media(max-width:399px){
   .brand{gap:4px}
-  #btnInstall{padding-inline:6px}
+  :is(#btnInstall,#btnSettings){padding-inline:6px}
   #kindRow .chip{padding-inline:2px}
   .vcard.vertical .kindName::before{display:none}
 }
@@ -847,14 +847,14 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
 @media(max-width:371px){
   .head-row:has(#btnInstall.show) .mark{display:none}
   .head-row{margin-inline:-6px}
-  #btnInstall{padding-inline:6px}
+  :is(#btnInstall,#btnSettings){padding-inline:6px}
   #kindRow .chip{font-size:1.375rem}
   .fields{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:349px){
   .head-row{margin-inline:-8px}
   .head-btns{gap:3px}
-  #btnInstall{padding-inline:3px}
+  :is(#btnInstall,#btnSettings){padding-inline:3px}
   .brand h1{letter-spacing:-.04em}
   #themeModes{padding-inline:2px}
   #kindRow{gap:3px;margin-inline:-7px}
@@ -878,8 +878,8 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
 .head-btns{gap:6px}
 .brand h1{letter-spacing:-.04em}
 .brand{gap:5px}
-#themeModes,#btnInstall{border-radius:var(--radius)}
-#btnInstall{min-height:54px;box-shadow:none}
+#themeModes,:is(#btnInstall,#btnSettings){border-radius:var(--radius)}
+:is(#btnInstall,#btnSettings){min-height:54px;box-shadow:none}
 #tabs,#formatRow,.search-row,#kindRow{gap:var(--gap);align-items:stretch}
 #tabs{grid-template-columns:repeat(5,minmax(0,1fr));padding:0;overflow:visible}
 #tabs button,#tabs #savedTab{display:flex;align-items:center;justify-content:center;min-height:54px;white-space:nowrap;line-height:1.25;padding:0;background:transparent;border-radius:var(--radius);color:var(--ink)}
@@ -944,14 +944,14 @@ input::placeholder,.search-box::placeholder,textarea::placeholder,#noteField::pl
 html[data-theme=night] :is(#tabs button.on,#tabs #savedTab.on,#formatRow button[aria-pressed=true],#kindRow .chip.on,#kindRow .chip.hot.on,#btnFilterToggle.on){
   box-shadow:inset 0 -3px var(--gold);background:#333;color:#fff
 }
-html[data-theme=night] :is(#btnInstall,.vcard .saveVideo,.vcard .saveVideo[aria-pressed=true]){box-shadow:none;background:var(--s2);border-color:var(--line)}
+html[data-theme=night] :is(:is(#btnInstall,#btnSettings),.vcard .saveVideo,.vcard .saveVideo[aria-pressed=true]){box-shadow:none;background:var(--s2);border-color:var(--line)}
 html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-color:var(--gold)}
 [data-theme=night] #kindRow .chip.hot:not(.on){background:var(--s2);border-color:transparent}
 @media(max-width:409px){
   .wrap{--inset:10px;--gap:6px}
   .brand{gap:4px}
   .head-btns{gap:4px}
-  #btnInstall{padding-inline:6px}
+  :is(#btnInstall,#btnSettings){padding-inline:6px}
 }
 @media(max-width:384px){
   .wrap{--inset:8px}
@@ -967,7 +967,7 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
 }
 @media(max-width:349px){
   .wrap{--inset:7px;--gap:5px}
-  #btnInstall{padding-inline:3px}
+  :is(#btnInstall,#btnSettings){padding-inline:3px}
   .head-btns{gap:3px}
   #qInput{padding-inline:7px}
   #formatRow button .formatName:before{display:none}
@@ -1110,6 +1110,16 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
 .genrePin:focus-visible{outline:3px solid #121212;outline-offset:-5px;box-shadow:inset 0 0 0 4px white}
 @media(forced-colors:active){.genrePin svg{stroke:ButtonText}.genrePin[aria-pressed=true] svg{outline:2px solid Highlight}}
 
+/* 설정 버튼 자리: 좁은 화면에서도 헤더 한 줄 유지 */
+@media(max-width:479px){
+  .head-row .mark{display:none}
+  .head-btns #btnSettings{font-size:1.25rem;padding-inline:3px;min-width:44px}
+}
+@media(max-width:419px){.head-row .brand h1{font-size:1.5rem}}
+@media(max-width:389px){.head-row .brand h1{font-size:1.375rem}}
+@media(max-width:369px){.head-row .brand h1{font-size:1.25rem}}
+@media(max-width:359px){.head-row .brand h1{font-size:1.125rem}}
+@media(max-width:339px){.head-row .brand h1{font-size:.9375rem}}
 </style>
 </head>
 <body>
@@ -1131,6 +1141,7 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
           </button>
         </div>
         <button id="btnInstall" class="install-mini" type="button">설치</button>
+        <button id="btnSettings" class="install-mini show" type="button" aria-haspopup="dialog">설정</button>
       </div>
     </div>
     <nav class="tabs" id="tabs">
@@ -2598,11 +2609,11 @@ let opener=null;
     return {files:[new File([$("#draft").value],"norix-script.txt",{type:"text/plain"})]};
   }
 const assistants=[
+    {id:"pickle",name:"피클"},
+    {id:"claude",name:"Claude",url:"https://claude.ai/new"},
     {id:"chatgpt",name:"ChatGPT",url:"https://chatgpt.com/"},
     {id:"gemini",name:"Gemini",url:"https://gemini.google.com/app"},
-    {id:"claude",name:"Claude",url:"https://claude.ai/new"},
-    {id:"grok",name:"Grok",url:"https://grok.com/"},
-    {id:"pickle",name:"피클"}
+    {id:"grok",name:"Grok",url:"https://grok.com/"}
   ];
   const prefKey="norix-radar.script-ai.v1";
   let chosenAI=assistants[0];
@@ -2692,6 +2703,38 @@ const assistants=[
     refresh();present();
   }
 
+  function openSettings(){
+    let pick=chosenAI;
+    panel.innerHTML=`
+      <div class="writerTop">
+        <div class="m-title">설정</div>
+        <button class="writerClose" data-act="close" aria-label="닫기" type="button">×</button>
+      </div>
+      <fieldset class="aiField"><legend>기본 AI</legend>
+        <div class="aiChoices">${assistants.map(x=>`<label>
+          <input type="radio" name="defaultAI" value="${x.id}" ${x===chosenAI?"checked":""}>
+          <span>${x.name}</span>
+        </label>`).join("")}</div>
+      </fieldset>
+      <p class="help">고른 AI가 모든 영상의 ‘AI로 대본 만들기’에서 먼저 선택돼요.</p>
+      <p id="settingsStatus" role="status" class="help"></p>
+      <div class="m-actions">
+        <button type="button" class="m-btn primary" id="saveSettings">저장</button>
+        <button type="button" class="m-btn ghost" data-act="close">닫기</button>
+      </div>`;
+    panel.querySelector(".aiChoices").addEventListener("change",e=>{
+      pick=assistants.find(x=>x.id===e.target.value)||pick;
+      $("#settingsStatus").textContent="";
+    });
+    $("#saveSettings").addEventListener("click",()=>{
+      chosenAI=pick;
+      let ok=true;
+      try{localStorage.setItem(prefKey,pick.id)}catch{ok=false}
+      $("#settingsStatus").textContent=ok?"저장됨 · 기본 AI: "+pick.name:"이 기기에서는 저장할 수 없어요. 지금 화면에서만 적용돼요.";
+    });
+    present();
+  }
+
   async function copyBox(box,status,okMessage){
     const original=box.value;
     const ok=await copyText(original);
@@ -2737,6 +2780,7 @@ const assistants=[
   function showInstall(on){$("#btnInstall").classList.toggle("show",on&&!isStandalone())}
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;showInstall(true)});
   window.addEventListener("appinstalled",()=>{deferredPrompt=null;showInstall(false);toast("홈 화면에서 노릭스 레이더를 열어 보세요.")});
+  $("#btnSettings").addEventListener("click",openSettings);
   $("#btnInstall").addEventListener("click",async ()=>{
     if(deferredPrompt&&!embedded&&!isIOS()){
       const p=deferredPrompt;deferredPrompt=null;

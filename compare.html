@@ -1001,11 +1001,11 @@ let opener=null;
     return {files:[new File([$("#draft").value],"norix-script.txt",{type:"text/plain"})]};
   }
 const assistants=[
+    {id:"pickle",name:"피클"},
+    {id:"claude",name:"Claude",url:"https://claude.ai/new"},
     {id:"chatgpt",name:"ChatGPT",url:"https://chatgpt.com/"},
     {id:"gemini",name:"Gemini",url:"https://gemini.google.com/app"},
-    {id:"claude",name:"Claude",url:"https://claude.ai/new"},
-    {id:"grok",name:"Grok",url:"https://grok.com/"},
-    {id:"pickle",name:"피클"}
+    {id:"grok",name:"Grok",url:"https://grok.com/"}
   ];
   const prefKey="radar-preview-only";
   let chosenAI=assistants[0];
