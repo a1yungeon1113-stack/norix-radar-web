@@ -1122,6 +1122,50 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
 @media(max-width:339px){.head-row .brand h1{font-size:.9375rem}}
 #tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:374px){#tabs button{font-size:calc(7.4vw - 1.8px)}}
+/* ── 2026-12-22 시안 B: 밑줄 탭 + 두 줄 바둑판 + 유튜브 빨강(운영자 선택) ── */
+:root{--yt:#FF0000}
+#tabs{display:flex!important;gap:0!important;margin:0 calc(-1 * var(--inset))!important;padding:0 calc(var(--inset) - 4px)!important;border-bottom:1px solid var(--line)}
+#tabs button{flex:1 1 0;min-width:0;height:48px;min-height:48px!important;padding:0!important;margin:0 0 -1px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#8a8a8a!important;font-size:17px!important;font-weight:750!important;letter-spacing:-.02em}
+#tabs button.on{color:var(--ink)!important;font-weight:900!important;border-bottom-color:var(--yt)!important}
+#formatRow:not([hidden]){display:flex!important;gap:6px!important;padding:10px 0 2px!important;margin:0!important;background:transparent!important;border-radius:0!important;overflow-x:auto;scrollbar-width:none}
+#formatRow::-webkit-scrollbar,#kindRow::-webkit-scrollbar{display:none}
+#formatRow button,#kindRow .chip,#kindRow[data-channels] .chip{flex:none!important;display:inline-flex!important;flex-direction:row!important;align-items:center;justify-content:center;column-gap:3px!important;height:36px;min-height:36px!important;padding:0 13px!important;margin:0!important;border:1px solid var(--line)!important;border-radius:18px!important;background:var(--paper)!important;box-shadow:none!important;color:var(--ink)!important;font-size:14px!important;font-weight:800!important;line-height:1!important;letter-spacing:-.02em!important;word-spacing:normal!important;white-space:nowrap}
+#formatRow button[hidden],#kindRow .chip[hidden]{display:none!important}
+#formatRow .formatName{font-size:14px!important;line-height:1!important;gap:0!important}
+#formatRow .formatName:before{display:none!important}
+#formatRow button .formatCount{font-size:12.5px!important;font-weight:700!important;opacity:.8;color:inherit!important}
+#formatRow button[aria-pressed=true],#kindRow .chip.on,#kindRow .chip.hot.on,#btnFilterToggle.on{background:var(--yt)!important;border-color:var(--yt)!important;color:#fff!important;box-shadow:none!important}
+#secControls{padding-top:10px!important;gap:8px!important}
+.search-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important}
+#qInput{grid-column:auto!important;height:44px;min-height:44px!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:0 14px!important;font-size:15px!important;background:var(--paper)!important}
+#btnFilterToggle{min-height:44px!important;height:44px;padding:0 14px!important;border-radius:10px!important;font-size:14px!important;font-weight:800!important}
+#kindRow{display:flex;gap:6px!important;margin:0!important;padding:0!important;overflow-x:auto!important;scrollbar-width:none}
+#btnInstall{background:var(--yt)!important;border-color:var(--yt)!important;color:#fff!important;box-shadow:none!important}
+#resultMeta{font-size:13px!important;color:#6b6b6b!important;padding:4px 1px 10px!important;border:0!important}
+[data-theme=night] #resultMeta{color:#a8a8a8!important}
+#contentArea .vlist{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px!important}
+@media(min-width:760px){#contentArea .vlist{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+#contentArea .vcard.tileB,#contentArea .savedEntry{display:block!important;position:relative;min-width:0;padding:0!important;margin:0!important;border:0!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important}
+.vcard.tileB .thumb-wrap{position:relative!important;width:100%!important;aspect-ratio:3/4!important;border-radius:12px!important;overflow:hidden;background:var(--s2)}
+.vcard.tileB.tWide .thumb-wrap{aspect-ratio:16/9!important}
+.vcard.tileB .thumb-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.vcard.tileB .noArt{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;color:var(--mu)}
+.vcard.tileB .noArt[hidden]{display:none}
+.rBadge{position:absolute;left:7px;top:7px;font-size:13px;font-weight:900;line-height:1.25;padding:3px 7px;border-radius:7px;background:var(--yt);color:#fff;pointer-events:none}
+.vOver{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;font-size:13px;font-weight:850;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vOver i{font-style:normal;color:#FF3B3B}
+#contentArea .vcard.tileB .saveVideo{position:absolute!important;right:6px;top:6px;z-index:2;display:grid!important;place-items:center;width:34px;height:34px;min-height:34px!important;padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.5)!important;box-shadow:none!important;color:#fff!important}
+#contentArea .vcard.tileB .saveVideo span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#contentArea .vcard.tileB .saveVideo svg{display:block!important;width:18px;height:18px;color:#fff;stroke:#fff;fill:none}
+#contentArea .vcard.tileB .saveVideo[aria-pressed=true] svg{fill:var(--gold);stroke:var(--gold)}
+.tTitle{margin:7px 1px 3px;font-size:15px;font-weight:850;line-height:1.3;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;word-break:keep-all}
+.tChan{padding:0 1px;font-size:12.5px;color:#6b6b6b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-theme=night] .tChan{color:#a8a8a8}
+.koTag{display:inline-block;margin-right:4px;padding:3px 5px;border-radius:5px;font-size:11px;font-weight:800;line-height:1;vertical-align:2px;background:var(--s2);color:var(--mu)}
+#genreScope button[aria-pressed=true],#latestRange button[aria-pressed=true]{background:var(--yt)!important;color:#fff!important;border-color:var(--yt)!important}
+.m-ko{margin-top:6px;font-size:1rem;font-weight:700;line-height:1.4;color:var(--mu)}
+#contentArea .savedEntry .stampRow{margin-top:6px;padding:6px 7px;gap:2px;flex-direction:column;align-items:flex-start;font-size:12px}
+#contentArea .savedEntry .noteRow{margin-top:6px;font-size:13px;min-height:40px;padding:6px 8px}
 </style>
 </head>
 <body>
@@ -1306,11 +1350,12 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
   function prep(v) {
     v._r = ratioOf(v);
     v._up = (v.v || 0) - (v.pv == null ? v.v || 0 : v.pv);
-    v._t = String(v.t || "").toLowerCase();
+    v._t = String((v.t || "") + " " + (v.ko || "")).toLowerCase();
     v._c = String(v.c || "").toLowerCase();
     return v;
   }
 const exact = n => Number(n).toLocaleString("ko-KR");
+const manTxt = n => { n = Number(n) || 0; return n >= 1e8 ? (n / 1e8).toFixed(1).replace(/\.0$/, "") + "억" : n >= 1e4 ? (n / 1e4).toFixed(1).replace(/\.0$/, "") + "만" : n.toLocaleString("ko-KR"); };
   const counts = {"files":{"videos-1.json":8424,"videos-2.json":8424,"videos-3.json":8424},"generated":"2026-12-13 16:44","total":25272,"date":"2026-12-13","today":825,"channels":6298};
   async function readRows(file, check) {
     for (let n=0;n<2;n++) {
@@ -1608,20 +1653,17 @@ function portrait(v){
     </div>`;
   }
   function cardFace(v,i){
-    const byline=S.latest?[genreCovers.get(v.g)?.title||v.g,v.c]:[v.c,v.g!=="미분류"?v.g:""];
-    const note=[...byline,v.f!=="모름"?v.f:""].filter(Boolean).map(esc).join(" · ");
-    if(portrait(v))return shortCard(v,i,note);
-    return `<div class="vcard proportional horizontal" data-i="${i}">
+    const wide=!portrait(v);
+    const name=v.ko?'<span class="koTag">해설</span>'+esc(v.ko):esc(v.t);
+    return `<div class="vcard tileB ${wide?'tWide':'tShort'}" data-i="${i}">
       ${cardOpener(v)}
-      <div class="thumb-wrap">
-        ${videoImage(v)}
+      <div class="thumb-wrap">${videoImage(v)}
+        ${v._r>0?'<span class="rBadge" aria-label="구독자 대비 조회수 '+ratioTxt(v._r)+'">'+ratioTxt(v._r)+'</span>':''}
+        <span class="vOver" aria-label="조회수 ${exact(v.v)}회 · 길이 ${fmtDur(v.s)}"><i aria-hidden="true">▶</i> ${manTxt(v.v)} · ${fmtDur(v.s)}</span>
+        ${saveButton(v)}
       </div>
-      <div class="vbody">
-        ${typeLine(v)}
-        <div class="vtitle">${esc(v.t)}</div>
-        <div class="wideByline"><div class="vchan">${note}</div>${saveButton(v)}</div>
-        <div class="vNumbers"><span>조회 <b>${exact(v.v)}</b></span><span>구독 <b>${v.sub?exact(v.sub):"미상"}</b></span></div>
-      </div>
+      <div class="tTitle"${v.ko?' lang="ko"':''}>${name}</div>
+      <div class="tChan">${esc(v.c)} · ${v.sub?'구독자 '+manTxt(v.sub):'구독자 미상'}</div>
     </div>`;
   }
   function detailFace(v){
@@ -1629,6 +1671,7 @@ function portrait(v){
         <div class="artTop">${typeLine(v,false)}${saveButton(v)}<button type="button" data-act="close" class="artClose" aria-label="상세 화면 닫기">닫기</button></div>
         <div class="m-thumb">${videoImage(v,true)}</div>
         <div class="m-title">${esc(v.t)}</div>
+        ${v.ko?'<div class="m-ko"><span class="koTag">자동 해설</span>'+esc(v.ko)+'</div>':""}
         <div class="m-sub">${esc(v.c)} · ${fmtDur(v.s)}${v.hk?" · "+esc(v.hk):""}</div>
       </div>`;
   }
