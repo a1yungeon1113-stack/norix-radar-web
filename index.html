@@ -1120,6 +1120,8 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
 @media(max-width:369px){.head-row .brand h1{font-size:1.25rem}}
 @media(max-width:359px){.head-row .brand h1{font-size:1.125rem}}
 @media(max-width:339px){.head-row .brand h1{font-size:.9375rem}}
+#tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media(max-width:374px){#tabs button{font-size:calc(7.4vw - 1.8px)}}
 </style>
 </head>
 <body>
@@ -1150,6 +1152,7 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
       <button type="button" data-tab="genres">장르</button>
       <button type="button" data-tab="channels">채널</button>
       <button type="button" id="savedTab" data-tab="saved" aria-label="보관 · 담은 영상">보관</button>
+      <button type="button" data-tab="china" aria-label="중국 레이더 · 도우인·샤오홍슈">중국</button>
     </nav>
     <div class="progress" id="progress"><i></i></div>
 <div id="formatRow" class="formatRow" role="group" aria-label="영상 형식">
@@ -2805,6 +2808,7 @@ const assistants=[
   $("#tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button[data-tab]");
     if (!b) return;
+    if (b.dataset.tab==="china") { location.href="china/"; return; }
     goTab(b.dataset.tab==="genres"&&S.genrePage==="favorites"?"favorites":b.dataset.tab);
   });
   $("#btnFilterToggle").addEventListener("click", () => {
