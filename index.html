@@ -2945,6 +2945,7 @@ $("#btnShareApp").addEventListener("click",async()=>{
         navigator.serviceWorker.addEventListener("controllerchange",show);
         watch();
         if(reg.active&&navigator.onLine&&!reg.installing&&!reg.waiting)reg.update().catch(()=>{});
+        document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&reg.active&&navigator.onLine&&!reg.installing&&!reg.waiting)reg.update().catch(()=>{})});
       }catch{swFailed()}
     });
   }else swFailed();
