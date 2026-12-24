@@ -1,19 +1,19 @@
 "use strict";
 const ROOT=self.registration.scope;
 const PREFIX="norix-radar@"+ROOT+"#";
-const CACHE=PREFIX+"12d101ffd282bbd2";
+const CACHE=PREFIX+"249bbebe87601bea";
 const ASSETS={
   "apple-touch-icon.png": "d2c3c742945ef8c38e23b000f8c7598b2989043a2ca745f8a1ffa53dedcf8628",
-  "data/channels.json": "5aee7cb2ea3cb894c08669d67f4e865a7b70302348933018e98ca4e648a102e7",
-  "data/meta.json": "cde2100780cf64ce1c4a562a4f005a5ff793fb3d940b21a02cbbb0916bed777f",
-  "data/videos-1.json": "e921405a7f3b215fa9603053c4cdd1cc081bb0b7cca7d89e26c948302041a7ea",
-  "data/videos-2.json": "794d2e633806a322ff6c2d3f2d5356111ae1e56bcfcf333e09640710316688f3",
-  "data/videos-3.json": "40390302c12ae92e2369a9b31481fb27b5a9d56c0fedd29b85d804abf7a934c4",
+  "data/channels.json": "ec13f1eab2ca0224b82e58ceb6a4735c3867a93bb35e15ed22f57763e054332f",
+  "data/meta.json": "13aba6e60fc57396bce575f8c2ff0d4394496dd060313dda2a321dce4a1f0b0b",
+  "data/videos-1.json": "0ce5235a22ad5fdd17e2631e55c691a747d4f3d96f0de0ad16eb4e2a555a509b",
+  "data/videos-2.json": "b10a59832d55335283b102d3ad734e0de2cc022ad406974500fffd8d8fe26534",
+  "data/videos-3.json": "52b855dd3bf7c7aa51de455e77bba662dbc3f177c0811c0f88b5824e133d5f3d",
   "icon-192.png": "6186900c4e49cd401b8e41210c05c3e2e1a22a0dc31b2b0f671e55632fc8a13a",
   "icon-512.png": "e0ceb866ba07090d3e8609ac1faae9263c8753e974482c9fe2bafc0f31e12772",
   "icon-maskable-512.png": "1c256194cbd2b8eff6421ad6102879d2cf129b0e6b0633b00ce2c5cea0f8ae3c",
   "icon.svg": "46a526192e8f491237f287aa1661a82a65186a809d7ea01838fa6fe793193e2a",
-  "index.html": "12d101ffd282bbd2167d171bdcc0081917b3394cf51ae83153828e4e368fcf66",
+  "index.html": "249bbebe87601bea45b015d2e67df71df08fca4457c1f15e57b7e6e057c51051",
   "manifest.webmanifest": "e153e014e2514563f2eec6760cde2b640e750b678860b27e9fe203f91f2cc74f"
 };
 const urlFor=f=>new URL(f,ROOT).href;
