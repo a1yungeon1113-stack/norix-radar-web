@@ -1364,7 +1364,7 @@ html[data-theme=night] #contentArea .vcard .saveVideo[aria-pressed=true]{border-
   }
 const exact = n => Number(n).toLocaleString("ko-KR");
 const manTxt = n => { n = Number(n) || 0; return n >= 1e8 ? (n / 1e8).toFixed(1).replace(/\.0$/, "") + "억" : n >= 1e4 ? (n / 1e4).toFixed(1).replace(/\.0$/, "") + "만" : n.toLocaleString("ko-KR"); };
-  const counts = {"files":{"videos-1.json":10022,"videos-2.json":10022,"videos-3.json":10020},"generated":"2026-12-25 15:25","total":30064,"date":"2026-12-25","today":918,"channels":8231};
+  const counts = {"files":{"videos-1.json":10144,"videos-2.json":10144,"videos-3.json":10143},"generated":"2026-12-26 15:40","total":30431,"date":"2026-12-26","today":1110,"channels":8442};
   async function readRows(file, check) {
     for (let n=0;n<2;n++) {
       const ctl = new AbortController(), timer = setTimeout(()=>ctl.abort(),25000);
